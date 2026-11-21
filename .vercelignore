@@ -1,0 +1,11 @@
+.git/
+.vercel/
+.convex/
+.next/
+node_modules/
+.env*
+*.tsbuildinfo
+test-results/
+playwright-report/
+Innovate_IT_Schedule_Dump*.json
+*-credentials.csv

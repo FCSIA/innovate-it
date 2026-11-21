@@ -113,6 +113,9 @@ try {
   await mkdir("test-results/screens", { recursive: true });
   await page.goto(web + "/login");
   await expect(page.getByRole("heading", { name: "Your presenter schedule" })).toBeVisible();
+  const brand = page.getByRole("img", { name: "Innovation Academy" });
+  await expect(brand).toBeVisible();
+  assert.equal(await brand.evaluate(image => (image as HTMLImageElement).naturalWidth), 192);
   async function viewportChecks(label: string) {
     for (const [width, height] of [[360, 800], [375, 812], [390, 844], [414, 896], [430, 932], [768, 1024], [844, 390], [1440, 900]]) {
       await page.setViewportSize({ width, height });
@@ -164,7 +167,14 @@ try {
   await adminPage.goto(web + "/login");
   await formSignIn(adminPage, organizerId, organizerPassword);
   await expect(adminPage.getByRole("heading", { name: "Organizer workspace" })).toBeVisible();
+  const organizerNav = adminPage.getByRole("navigation", { name: "Organizer sections" });
+  const hoverHighlight = organizerNav.locator('[data-slot="fluid-hover-highlight"]');
+  await organizerNav.getByRole("button", { name: "Rooms", exact: true }).hover();
+  await expect(hoverHighlight).toHaveCount(1);
+  await organizerNav.getByRole("button", { name: "Presenters", exact: true }).hover();
+  await expect(hoverHighlight).toHaveCount(1);
   await adminPage.getByRole("button", { name: "Rooms", exact: true }).click();
+  await expect(organizerNav.getByRole("button", { name: "Rooms", exact: true })).toHaveAttribute("aria-pressed", "true");
   await adminPage.getByLabel("Room label").fill("Room A");
   await adminPage.getByLabel("Building").fill(roomFields.building);
   await adminPage.getByLabel("Directions").fill(roomFields.directions);

@@ -51,7 +51,6 @@ export function ScheduleView({ data, preview = false }: { data: Schedule; previe
 
   return <div className={preview ? "schedule-preview" : undefined}>
     <div className="page-heading">
-      <div className="section-rule" />
       <p className="eyebrow"><CalendarDays size={16} aria-hidden /> {DATE_LABEL}, 2026</p>
       <h1>Your schedule</h1>
       <p className="muted">{EVENT_LABEL} <span aria-hidden>·</span> Eastern time</p>
@@ -110,7 +109,7 @@ export function Account() {
   const [copy, setCopy] = useState("");
   return <><Masthead mode="presenter" /><main id="main" className="shell account-shell">
     <OfflineNotice />
-    <div className="page-heading"><div className="section-rule" /><h1>Your account</h1></div>
+    <div className="page-heading"><h1>Your account</h1></div>
     {account ? <>
       <dl className="account-list">
         <div><dt>Name</dt><dd>{account.name}</dd></div>

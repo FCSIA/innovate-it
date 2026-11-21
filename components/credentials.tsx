@@ -13,14 +13,14 @@ function AuthFrame({ title, children, date = false }: { title: string; children:
   return <>
     <Masthead />
     <main id="main" className="auth-shell shell">
-      <div className="auth-heading">
-        <div className="section-rule" />
-        <p className="eyebrow">{date ? "Presenter sign-in" : "Account security"}</p>
-        <h1>{title}</h1>
-        {date && <p className="date-line"><CalendarDays size={17} aria-hidden /> {DATE_LABEL}, 2026</p>}
-      </div>
       <OfflineNotice />
-      {children}
+      <div className="auth-panel">
+        <div className="auth-heading">
+          {date && <p className="date-line"><CalendarDays size={17} aria-hidden /> {DATE_LABEL}, 2026</p>}
+          <h1>{title}</h1>
+        </div>
+        {children}
+      </div>
     </main>
   </>;
 }

@@ -3,6 +3,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvexAuth, useConvexConnectionState, useQuery } from "convex/react";
 import { CalendarDays, CircleUserRound, LogOut, WifiOff } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
@@ -10,7 +11,7 @@ import { Button } from "./ui";
 
 export function Brand() {
   return <div className="brand">
-    <span className="brand-mark" aria-hidden><i /><i /><i /></span>
+    <Image className="brand-mark" src="/brand/ia-orbit.png" width={42} height={42} alt="Innovation Academy" unoptimized />
     <span><strong>Innovate IT</strong><small>Presenter Portal</small></span>
   </div>;
 }
@@ -42,7 +43,10 @@ export function Masthead({ mode = "public" }: { mode?: "public" | "presenter" | 
         {route !== "/schedule" && <Link className="nav-link" href="/schedule"><CalendarDays size={17} aria-hidden /> Schedule</Link>}
         {route !== "/account" && <Link className="nav-link" href="/account"><CircleUserRound size={17} aria-hidden /> Account</Link>}
       </nav>}
-      {mode === "admin" && <SignOut />}
+      {mode === "admin" && <nav aria-label="Organizer account">
+        <Link className="nav-link" href="/change-password">Password</Link>
+        <SignOut />
+      </nav>}
     </div>
   </header>;
 }

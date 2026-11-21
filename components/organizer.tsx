@@ -4,9 +4,12 @@ import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
 import { Search } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { DATE_LABEL, EVENT_ZONE } from "@/lib/event";
+import { spring } from "@/lib/springs";
+import { OrganizerSections, type OrganizerSection } from "./organizer-sections";
 import { Loading, Masthead, OfflineNotice } from "./portal";
 import { ScheduleView } from "./schedule";
 import { Button, Input } from "./ui";
@@ -17,7 +20,6 @@ type Presenter = Overview["presenters"][number];
 type Room = Overview["rooms"][number];
 type Draft = Offering["draft"];
 
-const tabs = ["Offerings", "Rooms", "Presenters", "Imports & history"] as const;
 const matches = (value: string, query: string) => value.toLowerCase().includes(query.trim().toLowerCase());
 const dateTime = new Intl.DateTimeFormat("en-US", { timeZone: EVENT_ZONE, dateStyle: "medium", timeStyle: "short" });
 const slots = (sessions: number[]) => sessions.length === 1 ? "Session " + sessions[0] : "Sessions " + sessions.join("–");
@@ -70,7 +72,7 @@ function Record({ summary, className, children, initiallyOpen = false }: {
   const [open, setOpen] = useState(initiallyOpen);
   return <details className="record" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary className={className}>{summary}</summary>
-    {open && children}
+    {open && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={spring.fast}>{children}</motion.div>}
   </details>;
 }
 
@@ -404,19 +406,18 @@ function Imports({ data }: { data: Overview }) {
 
 export function Organizer() {
   const data = useQuery(api.organizer.overview, {});
-  const [tab, setTab] = useState<typeof tabs[number]>("Offerings");
+  const [tab, setTab] = useState<OrganizerSection>("Offerings");
   const offerings = data?.offerings.filter(item => !item.groupedInto) ?? [];
   return <><Masthead mode="admin" /><main id="main" className="shell organizer-shell">
     <OfflineNotice />
-    <div className="page-heading"><div className="section-rule" /><p className="eyebrow">{DATE_LABEL}, 2026</p><h1>Organizer workspace</h1>
+    <div className="page-heading"><p className="eyebrow">{DATE_LABEL}, 2026</p><h1>Organizer workspace</h1>
       <p className="muted">Manage the published schedule, rooms and presenter access.</p></div>
     {data ? <>
       <dl className="summary-strip"><div><dt>Offerings</dt><dd>{offerings.length}</dd></div>
         <div><dt>Needs room</dt><dd>{offerings.filter(item => !item.publishedRoomId).length}</dd></div>
         <div><dt>Pending edits</dt><dd>{offerings.filter(item => item.draft.action !== "none").length}</dd></div>
         <div><dt>Draft conflicts</dt><dd>{offerings.filter(item => item.problem).length}</dd></div></dl>
-      <nav className="admin-tabs" aria-label="Organizer sections">{tabs.map(item =>
-        <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{item}</button>)}</nav>
+      <OrganizerSections active={tab} choose={setTab} />
       {tab === "Offerings" && <Offerings data={data} />}
       {tab === "Rooms" && <Rooms data={data} />}
       {tab === "Presenters" && <Presenters data={data} />}

@@ -10,3 +10,5 @@ Innovate_IT_Schedule_Dump*.json
 *-credentials.csv
 test-results/
 playwright-report/
+
+.vercel

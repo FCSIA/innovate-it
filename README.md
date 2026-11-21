@@ -29,7 +29,7 @@ Convex Auth v2 signs its own sessions. The Next.js authentication routes put ref
 
 ## Load and review the schedule
 
-The cloud development deployment `bold-avocet-358` has the supplied export. A new deployment starts empty. In the organizer workspace use **Imports & history → Validate file → Import schedule**. The Convex project operator can also import a file before organizer bootstrap using the CLI:
+The supplied export is loaded in production (`focused-chipmunk-948`) and development (`bold-avocet-358`). In the organizer workspace use **Imports & history → Validate file → Import schedule**. The Convex project operator can also import a file before organizer bootstrap using the CLI:
 
 ```powershell
 npm exec tsx scripts/stage-schedule.mts 'C:/path/to/Innovate_IT_Schedule_Dump_2026-11-17_1614.json' rebanto-nath:innovate-it:dev/presenter-portal --dry-run
@@ -53,7 +53,7 @@ Bootstrap is an internal Convex function and succeeds only when the deployment h
 2. Copy the pair from the one-time panel and deliver it privately to that presenter. Closing the panel discards its plaintext. The administrative CSV has only metadata.
 3. The presenter signs in with their permanent `IIT26-…` ID and changes the temporary password before Convex returns a private schedule.
 4. To replace a lost password, use **Reset password → Issue new password** and privately deliver the new pair. The old credential and sessions stop working. The username, presenter record and assignments keep their existing IDs.
-5. Use `/change-password` to change the organizer’s own password. Presenters can reach password change and sign-out from **Account**.
+5. Use **Password** in the organizer masthead to change the organizer’s own password. Presenters can reach password change and sign-out from **Account**.
 
 Convex Auth v2's username/password recipe does not currently expose an admin reset method. The gated reset transaction revokes the old identity's sessions, releases its username, enrolls a new Convex Auth identity with the same username, and relinks it to the original portal record. Enrollment uses the maintained recipe and only commits inside a protected transaction; creating an account by calling the recipe directly fails its server-side creation callback.
 
@@ -88,4 +88,8 @@ npm run test:integration
 
 Use a separate checkout for the anonymous deployment if preserving the cloud CLI binding in your main checkout. The integration suite bootstraps a test organizer, writes test data, and saves responsive screenshots under the ignored `test-results/screens` directory.
 
-For a public event deployment, configure the intended Convex **production** deployment and run `npx convex deploy` from the linked project. Run the import and organizer bootstrap on that deployment. On your HTTPS Next.js host set `NEXT_PUBLIC_CONVEX_URL` to the production Convex URL before building, then use `npm run build` and `npm start` (or the host’s equivalent commands). Keep the dev and production credentials separate.
+The Vercel project is `rebantos-projects/innovate-it`. Its production environment points to `https://focused-chipmunk-948.convex.cloud`. Deploy backend changes with `npx convex deploy` from the linked Innovate IT checkout. Deploy frontend changes with `vercel deploy --prod --scope rebantos-projects` from the Vercel-linked checkout. Keep the dev and production credentials separate.
+
+## Design
+
+Tailwind CSS v4 exposes the Innovation Academy palette as `ia-*` theme tokens. The IA Orbit mark comes from the IA app’s approved web assets. The organizer navigation uses the Fluid Functionalism spring and pointer highlight modules under the accompanying [MIT license](FLUID-FUNCTIONALISM-LICENSE).
