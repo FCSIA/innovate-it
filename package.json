@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:integration": "tsx scripts/verify-local.mts"
   },
   "dependencies": {
     "@convex-dev/auth": "2.1.0",

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseSchedule } from "../convex/parseSchedule.js";
@@ -33,6 +33,5 @@ try {
   convex(["run", "importSchedule:consumeStaged", JSON.stringify({ key, dryRun: flag === "--dry-run" })]);
 } finally {
   await rm(file, { force: true });
-  const { rmdir } = await import("node:fs/promises");
   await rmdir(stagingDir);
 }

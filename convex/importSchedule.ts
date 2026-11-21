@@ -6,22 +6,69 @@ import type { Id } from "./_generated/dataModel";
 import { parseSchedule } from "./parseSchedule";
 import { EVENT_DATE, EVENT_NAME, EVENT_ZONE } from "../lib/event";
 
+type Plan = Extract<ReturnType<typeof parseSchedule>, { ok: true }>;
+
+async function validateReimport(ctx: MutationCtx, parsed: Plan) {
+  const [existing, topics, presenters, rooms] = await Promise.all([
+    ctx.db.query("offerings").collect(), ctx.db.query("topics").collect(),
+    ctx.db.query("presenters").collect(), ctx.db.query("rooms").collect(),
+  ]);
+  const errors: string[] = [];
+  const byKey = new Map(existing.map(offering => [offering.sourceKey, offering]));
+  const byId = new Map(existing.map(offering => [offering._id, offering]));
+  const incoming = new Map(parsed.offerings.map(offering => [offering.key, offering]));
+  const topicIds = new Map(topics.map(topic => [topic._id, topic.sourceId]));
+  const groupedParents = new Set(existing.flatMap(row => row.groupedInto ? [row.groupedInto] : []));
+  const aliases = new Map(presenters.map(person => [person.sourceId, person.linkedTo ?? person._id]));
+  const activeRooms = new Set(rooms.filter(room => room.active).map(room => room._id));
+  const roomSlots = new Map<string, string>();
+  const presenterSlots = new Map<string, string>();
+  for (const offering of parsed.offerings) {
+    const prior = byKey.get(offering.key);
+    const primary = prior?.groupedInto ? byId.get(prior.groupedInto) : undefined;
+    const effectiveKey = primary?.sourceKey ?? offering.key;
+    if (primary && !incoming.has(primary.sourceKey)) {
+      errors.push("Unlink the co-presenters before removing their primary offering: " + primary.sourceKey);
+    }
+    if (prior && (topicIds.get(prior.topicId) !== offering.topicId || prior.sessions.join() !== offering.sessions.join()) &&
+        (prior.publishedRoomId || prior.draft.action !== "none" || primary || groupedParents.has(prior._id))) {
+      errors.push("Resolve the room or co-presenter link before changing this block: " + offering.key);
+    }
+    if (prior?.publishedRoomId && !primary) {
+      if (!activeRooms.has(prior.publishedRoomId)) errors.push("A returning offering references an inactive room.");
+      for (const session of offering.sessions) {
+        const key = prior.publishedRoomId + ":" + session;
+        if (roomSlots.has(key)) errors.push("Existing room publications would conflict in session " + session + ".");
+        roomSlots.set(key, offering.key);
+      }
+    }
+    for (const row of offering.parts) {
+      const key = JSON.stringify([aliases.get(row.volunteer_id) ?? row.volunteer_id, row.session_id]);
+      const previous = presenterSlots.get(key);
+      if (previous && previous !== effectiveKey) errors.push("A linked identity would have conflicting offerings in session " + row.session_id + ".");
+      presenterSlots.set(key, effectiveKey);
+    }
+  }
+  return errors.slice(0, 50);
+}
+
 async function importSchedule(ctx: MutationCtx, json: string, dryRun: boolean, actor?: Id<"users">) {
     if (json.length > 900_000) throw new Error("Schedule exceeds import size limit.");
     let raw: unknown;
     try { raw = JSON.parse(json); } catch { raw = null; }
     const parsed = parseSchedule(raw);
+    const errors = parsed.ok ? await validateReimport(ctx, parsed) : parsed.errors;
     const report = {
       exportedAt: parsed.ok ? parsed.data.exported_at : "",
-      applied: parsed.ok && !dryRun,
+      applied: parsed.ok && !dryRun && !errors.length,
       presenters: parsed.ok ? parsed.data.volunteers.length : 0,
       assignments: parsed.ok ? parsed.data.assignments.length : 0,
       offerings: parsed.ok ? parsed.offerings.length : 0,
       topics: parsed.ok ? parsed.data.topics.length : 0,
       warnings: parsed.ok ? parsed.warnings : [],
-      errors: parsed.ok ? [] : parsed.errors,
+      errors,
     };
-    if (!parsed.ok || dryRun) {
+    if (!parsed.ok || !report.applied) {
       await ctx.db.insert("imports", report);
       return report;
     }
@@ -61,20 +108,7 @@ async function importSchedule(ctx: MutationCtx, json: string, dryRun: boolean, a
     const seenOfferings = new Set<string>();
     const seenAssignments = new Set<string>();
     for (const offering of parsed.offerings) {
-      const existing = existingOfferings.get(offering.key);
-      const fields = { sourceKey: offering.key, topicId: topics.get(offering.topicId)!, sessions: offering.sessions, active: true };
       seenOfferings.add(offering.key);
-      if (existing && (existing.topicId !== fields.topicId || existing.sessions.join() !== fields.sessions.join()) &&
-          (existing.publishedRoomId || existing.draft.action !== "none" || existing.groupedInto ||
-           currentOfferings.some(candidate => candidate.groupedInto === existing._id))) {
-        report.errors.push("Resolve the room or co-presenter link before changing this existing block: " + offering.key);
-      }
-    }
-    if (report.errors.length) {
-      // Existing administrative decisions cannot safely follow a changed block.
-      throw new Error(report.errors.join("\n"));
-    }
-    for (const offering of parsed.offerings) {
       const existing = existingOfferings.get(offering.key);
       const fields = { sourceKey: offering.key, topicId: topics.get(offering.topicId)!, sessions: offering.sessions, active: true };
       if (existing) await ctx.db.patch(existing._id, fields);
