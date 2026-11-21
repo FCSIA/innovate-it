@@ -92,6 +92,8 @@ const alexCredential = await admin.mutation(api.auth.issue, { presenterId: alex.
 const morganCredential = await admin.mutation(api.auth.issue, { presenterId: morgan.id, reset: false });
 assert.notEqual(alexCredential.password, morganCredential.password);
 assert.equal(alexCredential.username, alex.code);
+assert.match(alexCredential.username, /^P[1-9]\d{3}$/);
+assert.match(alexCredential.password, /^(?:[a-z]+ ){4}\d{3}$/);
 await assert.rejects(() => admin.mutation(api.auth.issue, { presenterId: alex.id, reset: false }), /already has/);
 const wrong = await guest.mutation(api.auth.signInWithUsernamePassword, { username: morgan.code, password: "wrong-test-password" });
 assert.equal(wrong.status, "error");
@@ -244,6 +246,7 @@ try {
   const reset = await admin.mutation(api.auth.issue, { presenterId: alex.id, reset: true });
   assert.equal(reset.username, alex.code);
   assert.notEqual(reset.password, alexCredential.password);
+  assert.match(reset.password, /^(?:[a-z]+ ){4}\d{3}$/);
   await assert.rejects(() => newSession.query(api.schedule.mine), /authorized account/);
   const resetSession = await signIn(alex.code, reset.password);
   assert.equal((await resetSession.query(api.auth.viewer))?.mustChange, true);

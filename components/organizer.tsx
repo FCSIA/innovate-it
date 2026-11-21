@@ -293,10 +293,10 @@ function PresenterEditor({ person }: { person: Presenter }) {
     {credential && <section className="notice credential" aria-label="One-time credential">
       <h3>One-time credential</h3><p>Share privately with this presenter. Copy it before closing this panel.</p>
       <dl><div><dt>Presenter ID</dt><dd><code>{credential.username}</code></dd></div>
-        <div><dt>Temporary password</dt><dd><code>{credential.password}</code></dd></div></dl>
+        <div><dt>Temporary passphrase</dt><dd><code>{credential.password}</code></dd></div></dl>
       <div className="actions">
         <Button disabled={task.busy} onClick={() => task.run(() => navigator.clipboard.writeText(
-          "Presenter ID: " + credential.username + "\nTemporary password: " + credential.password), "Credential copied.")}>Copy credential</Button>
+          "Presenter ID: " + credential.username + "\nTemporary passphrase: " + credential.password), "Credential copied.")}>Copy credential</Button>
         <Button onClick={() => setCredential(null)}>Dismiss</Button>
       </div>
     </section>}

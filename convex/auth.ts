@@ -5,7 +5,7 @@ import { makeFunctionReference } from "convex/server";
 import { components, internal } from "./_generated/api";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { audit, denied, lookupPrincipal, principal, requireAdmin, revokeSessions } from "./access";
-import { randomCode, randomPassword } from "./random";
+import { randomCode, temporaryPassphrase } from "./random";
 
 const auth = setupConvexAuth({ component: components.auth });
 export const { signOut, refreshSession, isAuthenticated } = auth;
@@ -79,7 +79,7 @@ export const issue = mutation({
       await revokeSessions(ctx, presenter.userId);
       await ctx.runMutation(components.authUsername.public.deleteUsername, { userId: presenter.userId });
     }
-    const password = randomPassword();
+    const password = temporaryPassphrase();
     const userId = await enroll(ctx, presenter.code, password);
     await ctx.db.patch(presenterId, { userId, mustChange: true });
     await audit(ctx, actor, reset ? "credential_reset" : "credential_issued", presenterId,
@@ -129,8 +129,25 @@ export const setDisabled = mutation({
 
 export async function uniquePresenterCode(ctx: MutationCtx) {
   for (let attempt = 0; attempt < 10; attempt++) {
-    const code = "IIT26-" + randomCode();
+    const code = randomCode();
     if (!await ctx.db.query("presenters").withIndex("by_code", q => q.eq("code", code)).unique()) return code;
   }
   throw new Error("Could not allocate a unique presenter ID.");
 }
+
+export const shortenUnissuedCodes = internalMutation({
+  args: { dryRun: v.boolean() },
+  handler: async (ctx, { dryRun }) => {
+    const presenters = await ctx.db.query("presenters").collect();
+    const eligible = presenters.filter(person =>
+      !person.userId && !person.linkedTo && /^IIT26-[A-Z0-9]{6}$/.test(person.code));
+    if (!dryRun) {
+      for (const person of eligible) {
+        const code = await uniquePresenterCode(ctx);
+        await ctx.db.patch(person._id, { code });
+        await audit(ctx, undefined, "presenter_id_shortened", person._id, person.code + " → " + code);
+      }
+    }
+    return { eligible: eligible.length, updated: dryRun ? 0 : eligible.length, issued: presenters.filter(person => person.userId).length };
+  },
+});

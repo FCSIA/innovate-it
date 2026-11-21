@@ -50,8 +50,8 @@ npx convex env remove PORTAL_BOOTSTRAP_PASSWORD
 Bootstrap is an internal Convex function and succeeds only when the deployment has zero organizers. An organizer enters their `ORG-…` ID in the **Presenter ID** field on the shared sign-in page.
 
 1. Open **Presenters**, find the approved presenter, and select **Issue credentials**.
-2. Copy the pair from the one-time panel and deliver it privately to that presenter. Closing the panel discards its plaintext. The administrative CSV has only metadata.
-3. The presenter signs in with their permanent `IIT26-…` ID and changes the temporary password before Convex returns a private schedule.
+2. Copy the pair from the one-time panel and deliver it privately to that presenter. Temporary passphrases contain four short words and three digits separated by spaces. Closing the panel discards its plaintext. The administrative CSV has only metadata.
+3. The presenter signs in with their permanent ID, such as `P1234`, and changes the temporary passphrase before Convex returns a private schedule. Previously issued IDs still work.
 4. To replace a lost password, use **Reset password → Issue new password** and privately deliver the new pair. The old credential and sessions stop working. The username, presenter record and assignments keep their existing IDs.
 5. Use **Password** in the organizer masthead to change the organizer’s own password. Presenters can reach password change and sign-out from **Account**.
 

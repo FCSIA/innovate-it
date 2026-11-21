@@ -58,7 +58,7 @@ export function SignIn() {
     </div> : <form className="form-card" onSubmit={submit}>
       <div className="field">
         <label htmlFor="username">Presenter ID</label>
-        <Input id="username" name="username" placeholder="IIT26-XXXXXX" autoComplete="username" autoCapitalize="characters"
+        <Input id="username" name="username" placeholder="P1234" autoComplete="username" autoCapitalize="characters"
           spellCheck={false} required maxLength={32} aria-describedby="login-hint" />
       </div>
       <PasswordInput id="password" label="Password" autoComplete="current-password" />

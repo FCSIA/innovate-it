@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as importSchedule from "../importSchedule.js";
 import type * as organizer from "../organizer.js";
 import type * as parseSchedule from "../parseSchedule.js";
+import type * as passphraseWords from "../passphraseWords.js";
 import type * as random from "../random.js";
 import type * as rooms from "../rooms.js";
 import type * as schedule from "../schedule.js";
@@ -29,6 +30,7 @@ declare const fullApi: ApiFromModules<{
   importSchedule: typeof importSchedule;
   organizer: typeof organizer;
   parseSchedule: typeof parseSchedule;
+  passphraseWords: typeof passphraseWords;
   random: typeof random;
   rooms: typeof rooms;
   schedule: typeof schedule;
