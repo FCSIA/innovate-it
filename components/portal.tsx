@@ -7,12 +7,12 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
-import { Button } from "./ui";
+import { Button, Feedback, PageHeading } from "./ui";
 
 export function Brand() {
   return <div className="brand">
-    <Image className="brand-mark" src="/brand/ia-orbit.png" width={42} height={42} alt="Innovation Academy" unoptimized />
-    <span><strong>Innovate IT</strong><small>Presenter Portal</small></span>
+    <Image className="brand-mark" src="/brand/ia-orbit.png" width={36} height={36} alt="Innovation Academy" unoptimized />
+    <strong>Innovate IT</strong>
   </div>;
 }
 
@@ -38,10 +38,10 @@ export function Masthead({ mode = "public" }: { mode?: "public" | "presenter" | 
   return <header className="masthead">
     <div className={"masthead-inner" + (mode === "admin" ? " masthead-wide" : "")}>
       <Brand />
-      {mode === "public" && <span className="header-edition">The Future Summit <span>2026</span></span>}
+      {mode === "public" && <span className="header-edition">The Future Summit 2026</span>}
       {mode === "presenter" && <nav aria-label="Presenter">
-        {route !== "/schedule" && <Link className="nav-link" href="/schedule"><CalendarDays size={17} aria-hidden /> Schedule</Link>}
-        {route !== "/account" && <Link className="nav-link" href="/account"><CircleUserRound size={17} aria-hidden /> Account</Link>}
+        <Link className="nav-link" href="/schedule" aria-current={route === "/schedule" ? "page" : undefined}><CalendarDays size={16} aria-hidden /> Schedule</Link>
+        <Link className="nav-link" href="/account" aria-current={route === "/account" ? "page" : undefined}><CircleUserRound size={16} aria-hidden /> Account</Link>
       </nav>}
       {mode === "admin" && <nav aria-label="Organizer account">
         <Link className="nav-link" href="/change-password">Password</Link>
@@ -56,15 +56,31 @@ export function SignOut() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  return <div>
+  return <div className="sign-out">
     <Button variant="quiet" disabled={busy} onClick={async () => {
       setError(false);
       setBusy(true);
       try { await signOut(); router.replace("/login"); }
       catch { setError(true); setBusy(false); }
     }}><LogOut aria-hidden size={17} /> {busy ? "Signing out…" : "Sign out"}</Button>
-    {error && <p role="alert" className="error">Couldn’t sign out. Try again.</p>}
+    {error && <Feedback tone="error">Couldn’t sign out. Try again.</Feedback>}
   </div>;
+}
+
+export function AuthFrame({ title, description, meta, children, footer, showConnection }: {
+  title: string; description?: string; meta?: ReactNode; children: ReactNode; footer?: ReactNode; showConnection?: boolean;
+}) {
+  return <>
+    <Masthead />
+    <main id="main" className="shell auth-shell">
+      {showConnection && <OfflineNotice />}
+      <div className="surface auth-panel">
+        <PageHeading title={title} description={description} meta={meta} />
+        {children}
+      </div>
+      {footer && <div className="auth-footer">{footer}</div>}
+    </main>
+  </>;
 }
 
 export function useViewer() {
@@ -79,8 +95,8 @@ export function destination(viewer: NonNullable<ReturnType<typeof useViewer>["vi
 
 export function Loading({ label = "Checking your session…" }: { label?: string }) {
   return <div className="loading" role="status">
+    <span aria-hidden className="loading-indicator" />
     <p>{label}</p>
-    <i /><i /><i />
   </div>;
 }
 
@@ -95,13 +111,9 @@ export function Gate({ children, page }: { children: ReactNode; page: "schedule"
   if (isLoading || (isAuthenticated && viewer === undefined) || redirect) {
     return <><Masthead /><main id="main" className="shell"><OfflineNotice /><Loading /></main></>;
   }
-  if (!isAuthenticated || !viewer) return <>
-    <Masthead /><main id="main" className="shell auth-shell">
-      <p className="eyebrow">Presenter Portal</p>
-      <h1>Sign in to continue</h1>
-      <p className="muted">Your session ended or this account no longer has access.</p>
-      {isAuthenticated ? <SignOut /> : <Button asChild variant="primary"><Link href="/login">Go to sign in</Link></Button>}
-    </main>
-  </>;
+  if (!isAuthenticated || !viewer) return <AuthFrame title="Sign in to continue"
+    description="Your session ended or this account no longer has access.">
+    {isAuthenticated ? <SignOut /> : <Button asChild variant="primary"><Link href="/login">Go to sign in</Link></Button>}
+  </AuthFrame>;
   return children;
 }

@@ -2,7 +2,7 @@
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { api } from "@/convex/_generated/api";
@@ -12,7 +12,7 @@ import { spring } from "@/lib/springs";
 import { OrganizerSections, type OrganizerSection } from "./organizer-sections";
 import { Loading, Masthead, OfflineNotice } from "./portal";
 import { ScheduleView } from "./schedule";
-import { Button, Input } from "./ui";
+import { Button, Feedback, Field, Input, PageHeading, SelectField } from "./ui";
 
 type Overview = FunctionReturnType<typeof api.organizer.overview>;
 type Offering = Overview["offerings"][number];
@@ -40,26 +40,20 @@ function useTask() {
 }
 
 function Result({ error, message }: { error: string; message: string }) {
-  return <>{error && <p className="error" role="alert">{error}</p>}{message && <p className="success" role="status">{message}</p>}</>;
-}
-
-function Select({ label, children, value, onChange }: {
-  label: string; children: ReactNode; value: string; onChange: (value: string) => void;
-}) {
-  const id = useId();
-  return <div className="field"><label htmlFor={id}>{label}</label>
-    <select id={id} className="input" value={value} onChange={event => onChange(event.target.value)}>{children}</select>
-  </div>;
+  return <>
+    {error && <Feedback tone="error">{error}</Feedback>}
+    {message && <Feedback tone="success">{message}</Feedback>}
+  </>;
 }
 
 function SearchField({ label, placeholder, value, onChange }: {
   label: string; placeholder: string; value: string; onChange: (value: string) => void;
 }) {
   const id = useId();
-  return <div className="field search-field"><label htmlFor={id}>{label}</label>
-    <div><Search size={17} aria-hidden /><Input id={id} type="search" placeholder={placeholder} value={value}
+  return <Field id={id} label={label}>
+    <div className="search-control"><Search size={17} aria-hidden /><Input id={id} type="search" placeholder={placeholder} value={value}
       onChange={event => onChange(event.target.value)} /></div>
-  </div>;
+  </Field>;
 }
 
 function Notice({ children }: { children: ReactNode }) {
@@ -101,25 +95,28 @@ function OfferingEditor({ offering, data }: { offering: Offering; data: Overview
   const options = data.offerings.filter(other => other.id !== offering.id && !other.groupedInto &&
     other.topicId === offering.topicId && other.sessions.join() === offering.sessions.join());
   const followers = data.offerings.filter(other => other.groupedInto === offering.id);
+  const hasDraft = offering.draft.action !== "none";
+  const editedRoom = selected !== initial;
   const draft = (proposal: Draft, success: string) => task.run(
     () => save({ id: offering.id, revision: offering.revision, proposal }), success);
 
   return <div className="editor-body">
     <p className="muted">{offering.sessions.length > 1 ? "A room publication covers both sessions of this workshop." :
       "A room is visible to presenters after you publish it."}</p>
-    <Select label="Proposed room" value={selected} onChange={value => setSelection({ revision: offering.revision, value })}>
+    <SelectField label="Proposed room" value={selected} onChange={value => setSelection({ revision: offering.revision, value })}>
       <option value="">Choose an active room</option>
       {data.rooms.filter(room => room.active || room._id === selected).map(room =>
         <option key={room._id} value={room._id}>{room.label}{room.active ? "" : " (inactive)"}</option>)}
       {offering.publishedRoomId && <option value="clear">Clear published room</option>}
-    </Select>
+    </SelectField>
     {offering.problem && <p role="status" className="error">{offering.problem}</p>}
     <div className="actions">
-      <Button disabled={task.busy || !selected || (selected === initial && offering.draft.action !== "none") || selected === offering.publishedRoomId}
+      <Button variant={hasDraft && !editedRoom ? "secondary" : "primary"}
+        disabled={task.busy || !selected || (!editedRoom && hasDraft) || selected === offering.publishedRoomId}
         onClick={() => draft(selected === "clear" ? { action: "clear" } : { action: "set", roomId: selected as Id<"rooms"> }, "Draft saved.")}>Save draft</Button>
-      {offering.draft.action !== "none" && <>
-        <Button disabled={task.busy} onClick={() => draft({ action: "none" }, "Draft discarded.")}>Discard draft</Button>
-        <Button variant="primary" disabled={task.busy || Boolean(offering.problem) || selected !== initial}
+      {hasDraft && <>
+        <Button variant="quiet" disabled={task.busy} onClick={() => draft({ action: "none" }, "Draft discarded.")}>Discard draft</Button>
+        <Button variant={editedRoom ? "secondary" : "primary"} disabled={task.busy || Boolean(offering.problem) || editedRoom}
           onClick={() => task.run(() => publish({ id: offering.id, revision: offering.revision }), "Room published.")}>Publish</Button>
       </>}
     </div>
@@ -127,10 +124,10 @@ function OfferingEditor({ offering, data }: { offering: Offering; data: Overview
     {(options.length > 0 || followers.length > 0) && <details className="nested">
       <summary>Co-presenters</summary>
       <p className="muted">Link offerings only when the presenters are teaching together in the same room.</p>
-      {options.length > 0 && <><Select label="Matching offering" value={target} onChange={setTarget}>
+      {options.length > 0 && <><SelectField label="Matching offering" value={target} onChange={setTarget}>
         <option value="">Select primary offering</option>
         {options.map(other => <option key={other.id} value={other.id}>{other.presenters.map(p => p.name).join(", ")}</option>)}
-      </Select>
+      </SelectField>
       <Button disabled={task.busy || !target} onClick={() => task.run(() =>
         group({ secondaryId: offering.id, primaryId: target as Id<"offerings">, revision: offering.revision }), "Co-presenter linked.")}>Link offerings</Button></>}
       {followers.map(other => <div className="inline-row" key={other.id}>
@@ -142,7 +139,7 @@ function OfferingEditor({ offering, data }: { offering: Offering; data: Overview
   </div>;
 }
 
-function Offerings({ data }: { data: Overview }) {
+function Offerings({ data, openImports }: { data: Overview; openImports: () => void }) {
   const [query, setQuery] = useState("");
   const [session, setSession] = useState("");
   const [room, setRoom] = useState("");
@@ -157,23 +154,42 @@ function Offerings({ data }: { data: Overview }) {
         (status === "draft" && item.draft.action !== "none") || (status === "conflict" && item.problem));
   }).toSorted((a, b) => a.sessions[0] - b.sessions[0] || a.topic.localeCompare(b.topic));
 
-  return <section aria-label="Offerings">
+  if (!topLevel.length) return <section aria-labelledby="offerings-title" className="workspace-section">
+    <header className="workspace-heading"><h2 id="offerings-title">Offerings</h2></header>
+    <div className="notice empty">
+      <h3>No offerings yet</h3>
+      <p>Import the schedule to start assigning rooms.</p>
+      <Button onClick={openImports}>Go to schedule import</Button>
+    </div>
+  </section>;
+
+  const needsRoom = topLevel.filter(item => !item.publishedRoomId).length;
+  const drafts = topLevel.filter(item => item.draft.action !== "none").length;
+  const conflicts = topLevel.filter(item => item.problem).length;
+
+  return <section aria-labelledby="offerings-title" className="workspace-section">
+    <header className="workspace-heading"><h2 id="offerings-title">Offerings</h2></header>
+    <dl className="summary-strip">
+      <div><dt>Needs room</dt><dd>{needsRoom}</dd></div>
+      <div><dt>Unpublished drafts</dt><dd>{drafts}</dd></div>
+      <div><dt>Draft conflicts</dt><dd className={conflicts ? "error" : undefined}>{conflicts}</dd></div>
+    </dl>
     <div className="filter-bar">
       <SearchField label="Find an offering" placeholder="Workshop or presenter" value={query} onChange={setQuery} />
-      <Select label="Session" value={session} onChange={setSession}><option value="">All sessions</option>
-        {[1, 2, 3, 4].map(id => <option key={id} value={id}>Session {id}</option>)}</Select>
-      <Select label="Room" value={room} onChange={setRoom}><option value="">All rooms</option>
-        {data.rooms.map(item => <option key={item._id} value={item._id}>{item.label}</option>)}</Select>
-      <Select label="Status" value={status} onChange={setStatus}><option value="">All statuses</option>
-        <option value="needs">Needs room</option><option value="draft">Has a draft</option><option value="conflict">Draft needs attention</option></Select>
+      <SelectField label="Session" value={session} onChange={setSession}><option value="">All sessions</option>
+        {[1, 2, 3, 4].map(id => <option key={id} value={id}>Session {id}</option>)}</SelectField>
+      <SelectField label="Room" value={room} onChange={setRoom}><option value="">All rooms</option>
+        {data.rooms.map(item => <option key={item._id} value={item._id}>{item.label}</option>)}</SelectField>
+      <SelectField label="Status" value={status} onChange={setStatus}><option value="">All statuses</option>
+        <option value="needs">Needs room</option><option value="draft">Has a draft</option><option value="conflict">Draft needs attention</option></SelectField>
     </div>
     <p className="results" role="status">{visible.length} of {topLevel.length} offerings</p>
-    {!visible.length && <Notice>{topLevel.length ? "No offerings match these filters." : "Import the schedule to start assigning rooms."}</Notice>}
+    {!visible.length && <Notice>No offerings match these filters.</Notice>}
     <div className="records">{visible.map(item => <Record key={item.id} className="offering-summary" summary={<>
         <span className="row-kicker">{slots(item.sessions)}</span>
         <span className="row-main"><strong>{item.topic}</strong><small>{item.presenters.map(p => p.name).join(", ")}</small></span>
         <span className="record-state">
-          {roomState(item, data.rooms)}
+          <span className={"state-label" + (item.draft.action !== "none" ? " draft-state" : "")}>{roomState(item, data.rooms)}</span>
           {item.problem && <small className="error">Draft needs attention</small>}
         </span>
       </>}>
@@ -200,12 +216,12 @@ function RoomEditor({ room }: { room?: Room }) {
   }
   return <form onSubmit={submit} className="editor-body">
     <div className="form-grid">
-      <div className="field"><label htmlFor={id + "label"}>Room label</label><Input id={id + "label"} name="label" defaultValue={room?.label} required maxLength={100} /></div>
-      <div className="field"><label htmlFor={id + "building"}>Building</label><Input id={id + "building"} name="building" defaultValue={room?.building} maxLength={120} /></div>
-      <div className="field"><label htmlFor={id + "floor"}>Floor</label><Input id={id + "floor"} name="floor" defaultValue={room?.floor} maxLength={60} /></div>
-      <div className="field"><label htmlFor={id + "capacity"}>Capacity</label><Input id={id + "capacity"} name="capacity" type="number" min={1} max={100000} defaultValue={room?.capacity} /></div>
+      <Field id={id + "label"} label="Room label"><Input id={id + "label"} name="label" defaultValue={room?.label} required maxLength={100} /></Field>
+      <Field id={id + "building"} label="Building"><Input id={id + "building"} name="building" defaultValue={room?.building} maxLength={120} /></Field>
+      <Field id={id + "floor"} label="Floor"><Input id={id + "floor"} name="floor" defaultValue={room?.floor} maxLength={60} /></Field>
+      <Field id={id + "capacity"} label="Capacity"><Input id={id + "capacity"} name="capacity" type="number" min={1} max={100000} defaultValue={room?.capacity} /></Field>
     </div>
-    <div className="field"><label htmlFor={id + "directions"}>Directions</label><textarea className="input" id={id + "directions"} name="directions" defaultValue={room?.directions} maxLength={500} /></div>
+    <Field id={id + "directions"} label="Directions"><textarea className="input" id={id + "directions"} name="directions" defaultValue={room?.directions} maxLength={500} /></Field>
     <label className="check-row"><input type="checkbox" name="active" defaultChecked={room?.active ?? true} /> Active room</label>
     <Button variant="primary" type="submit" disabled={task.busy}>{room ? "Save room" : "Add room"}</Button>
     <Result {...task} />
@@ -213,13 +229,20 @@ function RoomEditor({ room }: { room?: Room }) {
 }
 
 function Rooms({ data }: { data: Overview }) {
-  return <section aria-label="Room catalog" className="section-stack">
-    {!data.rooms.length && <Notice>No rooms have been added. Scheduled presentations show Room TBD until a room is published.</Notice>}
-    <Record initiallyOpen={!data.rooms.length} summary={<strong>Add a room</strong>}><RoomEditor /></Record>
-    {data.rooms.map(room => <Record key={room._id} className="inline-row"
-      summary={<><strong>{room.label}</strong><span className="muted">{room.active ? "Active" : "Inactive"}</span></>}>
-      <RoomEditor room={room} />
-    </Record>)}
+  return <section aria-labelledby="rooms-title" className="workspace-section">
+    <header className="workspace-heading"><h2 id="rooms-title">Rooms</h2></header>
+    <div className="records">
+      <Record initiallyOpen={!data.rooms.length} summary={<strong>Add a room</strong>}><RoomEditor /></Record>
+      {data.rooms.map(room => <Record key={room._id} className="inline-row"
+        summary={<>
+          <span className="row-main"><strong>{room.label}</strong>
+            {(room.building || room.floor) && <small>{[room.building, room.floor].filter(Boolean).join(" · ")}</small>}
+          </span>
+          <span className="state-label">{room.active ? "Active" : "Inactive"}</span>
+        </>}>
+        <RoomEditor room={room} />
+      </Record>)}
+    </div>
   </section>;
 }
 
@@ -267,16 +290,17 @@ function PresenterEditor({ person }: { person: Presenter }) {
       const email = String(new FormData(event.currentTarget).get("email"));
       void task.run(() => setEmail({ id: person.id, email }), "Contact email saved.");
     }}>
-      <div className="field"><label htmlFor={id}>Contact email {person.email && !person.emailValid ? "(needs review)" : ""}</label>
-        <Input id={id} name="email" type="email" maxLength={254} defaultValue={person.email} /></div>
+      <Field id={id} label={person.email && !person.emailValid ? "Contact email (needs review)" : "Contact email"}>
+        <Input id={id} name="email" type="email" maxLength={254} defaultValue={person.email} />
+      </Field>
       <Button type="submit" disabled={task.busy}>Save email</Button>
     </form>
     <div className="actions">
-      <Button aria-expanded={preview} onClick={() => setPreview(value => !value)}>{preview ? "Hide preview" : "Preview schedule"}</Button>
+      <Button variant={preview ? "quiet" : "secondary"} aria-expanded={preview} onClick={() => setPreview(value => !value)}>{preview ? "Hide preview" : "Preview schedule"}</Button>
       {!person.linkedTo && <>
-        {!person.disabled && <Button disabled={task.busy || Boolean(credential)} onClick={() => person.provisioned ? setConfirm("reset") : void doIssue(false)}>
+        {!person.disabled && <Button variant={person.provisioned ? "quiet" : "primary"} disabled={task.busy || Boolean(credential)} onClick={() => person.provisioned ? setConfirm("reset") : void doIssue(false)}>
           {person.provisioned ? "Reset password" : "Issue credentials"}</Button>}
-        <Button disabled={task.busy} onClick={() => person.disabled
+        <Button variant="quiet" disabled={task.busy} onClick={() => person.disabled
           ? void task.run(() => setDisabled({ presenterId: person.id, disabled: false }), "Account reactivated.")
           : setConfirm("disable")}>{person.disabled ? "Reactivate" : "Disable"}</Button>
       </>}
@@ -313,17 +337,20 @@ function Presenters({ data }: { data: Overview }) {
       (!filter || (filter === "active" && !item.disabled && !item.linkedTo) || (filter === "review" && item.warningKeys.length) ||
         (filter === "unassigned" && !item.offeringCount) || accountStatus(item) === filter);
   }).toSorted((a, b) => a.name.localeCompare(b.name));
-  return <section aria-label="Presenters">
+  return <section aria-labelledby="presenters-title" className="workspace-section">
+    <header className="workspace-heading">
+      <h2 id="presenters-title">Presenters</h2>
+      <Button disabled={!data.presenters.length} onClick={() => downloadMetadata(data.presenters)}><Download size={16} aria-hidden /> Export presenter CSV</Button>
+    </header>
     <div className="filter-bar presenters-filter">
       <SearchField label="Find a presenter" placeholder="Name, company, ID, or email" value={query} onChange={setQuery} />
-      <Select label="Account status" value={filter} onChange={setFilter}><option value="">All presenters</option>
+      <SelectField label="Account status" value={filter} onChange={setFilter}><option value="">All presenters</option>
         <option value="active">Active</option><option>Not provisioned</option><option>Must change password</option><option>Ready</option>
         <option>Disabled</option><option value="review">Needs review</option><option value="unassigned">No assignments</option>
-      </Select>
-      <Button disabled={!data.presenters.length} onClick={() => downloadMetadata(data.presenters)}>Export presenter CSV</Button>
+      </SelectField>
     </div>
     <p className="results" role="status">{visible.length} of {data.presenters.length} presenters</p>
-    {!visible.length && <Notice>No presenters match this view.</Notice>}
+    {!visible.length && <Notice>{data.presenters.length ? "No presenters match this view." : "Presenters appear after a schedule is imported."}</Notice>}
     <div className="records">{visible.map(person => <Record key={person.id} className="presenter-summary" summary={<>
         <span className="row-main"><strong>{person.name}</strong><small>{person.company || person.sourceId}</small></span>
         <span className="record-state"><code>{person.code}</code><small>{accountStatus(person)} · {person.offeringCount} offerings</small></span>
@@ -356,10 +383,10 @@ function WarningEditor({ warning, people }: { warning: Warning; people: Presente
       }}>
         {warning.kind === "duplicate_email" && candidates.length === 2 && <>
           <label className="check-row"><input type="checkbox" checked={link} onChange={event => setLink(event.target.checked)} /> Link verified duplicate identities</label>
-          {link && <Select label="Primary account" value={primary} onChange={setPrimary}><option value="">Select a primary source</option>
-            {candidates.map(person => <option key={person.id} value={person.id}>{person.sourceId} · {person.name}</option>)}</Select>}
+          {link && <SelectField label="Primary account" value={primary} onChange={setPrimary}><option value="">Select a primary source</option>
+            {candidates.map(person => <option key={person.id} value={person.id}>{person.sourceId} · {person.name}</option>)}</SelectField>}
         </>}
-        <div className="field"><label htmlFor={id}>Resolution note</label><textarea className="input" id={id} name="resolution" minLength={8} maxLength={500} required /></div>
+        <Field id={id} label="Resolution note"><textarea className="input" id={id} name="resolution" minLength={8} maxLength={500} required /></Field>
         <Button type="submit" disabled={task.busy || (link && !primary)}>{link ? "Link and resolve" : "Record resolution"}</Button>
       </form>}
       <Result {...task} />
@@ -377,12 +404,15 @@ function Imports({ data }: { data: Overview }) {
     if (file.size > 900_000) throw new ConvexError("This file exceeds the schedule import size limit.");
     setResult(await upload({ json: (await file.text()).replace(/^\uFEFF/, ""), dryRun }));
   });
-  return <section aria-label="Imports and history" className="section-stack">
-    <div className="form-card">
-      <h2>Schedule import</h2>
-      <p className="muted">Use the official schedule JSON export. Existing account links and room edits stay attached to their source records.</p>
-      <div className="field"><label htmlFor={id}>Schedule JSON</label><Input id={id} type="file" accept=".json,application/json"
-        onChange={event => { setFile(event.target.files?.[0] ?? null); setResult(null); }} /></div>
+  return <section aria-labelledby="imports-title" className="workspace-section">
+    <header className="workspace-heading"><h2 id="imports-title">Imports &amp; history</h2></header>
+    <div className="surface import-panel form-stack">
+      <div className="section-intro">
+        <h3>Schedule import</h3>
+        <p className="muted">Use the official schedule export. Account links and room edits stay attached to their source records.</p>
+      </div>
+      <Field id={id} label="Schedule JSON"><Input id={id} type="file" accept=".json,application/json"
+        onChange={event => { setFile(event.target.files?.[0] ?? null); setResult(null); }} /></Field>
       <div className="actions"><Button disabled={!file || task.busy} onClick={() => void run(true)}>Validate file</Button>
         <Button variant="primary" disabled={!file || task.busy} onClick={() => void run(false)}>Import schedule</Button></div>
       {result && <div className={result.errors.length ? "notice error" : "notice"} role="status">
@@ -391,37 +421,35 @@ function Imports({ data }: { data: Overview }) {
       </div>}
       <Result {...task} />
     </div>
-    <h2>Import warnings</h2>
-    {data.report?.warnings.length ? data.report.warnings.map(item => <WarningEditor key={item.key} warning={item} people={data.presenters} />)
-      : <Notice>{data.report ? "The latest import has no warnings." : "Import a schedule to see its warnings."}</Notice>}
-    <h2>Recent activity</h2>
-    {!data.history.length && <Notice>Organizer activity will appear here.</Notice>}
-    <ul className="audit-list">{data.history.map(item => <li key={item.id}>
-      <strong>{item.action.replaceAll("_", " ")}</strong>
-      <small>{item.author} · {dateTime.format(item.time)} ET</small>
-      <p>{item.action === "room_published" ? item.oldRoom + " → " + item.newRoom : item.detail}</p>
-    </li>)}</ul>
+    <section className="workspace-subsection">
+      <h3>Import warnings</h3>
+      {data.report?.warnings.length ? <div className="records">
+        {data.report.warnings.map(item => <WarningEditor key={item.key} warning={item} people={data.presenters} />)}
+      </div> : <Notice>{data.report ? "The latest import has no warnings." : "Import a schedule to see its warnings."}</Notice>}
+    </section>
+    <section className="workspace-subsection">
+      <h3>Recent activity</h3>
+      {data.history.length ? <ul className="audit-list" role="list">{data.history.map(item => <li key={item.id}>
+        <strong>{item.action.replaceAll("_", " ")}</strong>
+        <small>{item.author} · {dateTime.format(item.time)} ET</small>
+        <p>{item.action === "room_published" ? item.oldRoom + " → " + item.newRoom : item.detail}</p>
+      </li>)}</ul> : <Notice>Organizer activity will appear here.</Notice>}
+    </section>
   </section>;
 }
 
 export function Organizer() {
   const data = useQuery(api.organizer.overview, {});
   const [tab, setTab] = useState<OrganizerSection>("Offerings");
-  const offerings = data?.offerings.filter(item => !item.groupedInto) ?? [];
   return <><Masthead mode="admin" /><main id="main" className="shell organizer-shell">
     <OfflineNotice />
-    <div className="page-heading"><p className="eyebrow">{DATE_LABEL}, 2026</p><h1>Organizer workspace</h1>
-      <p className="muted">Manage the published schedule, rooms and presenter access.</p></div>
-    {data ? <>
-      <dl className="summary-strip"><div><dt>Offerings</dt><dd>{offerings.length}</dd></div>
-        <div><dt>Needs room</dt><dd>{offerings.filter(item => !item.publishedRoomId).length}</dd></div>
-        <div><dt>Pending edits</dt><dd>{offerings.filter(item => item.draft.action !== "none").length}</dd></div>
-        <div><dt>Draft conflicts</dt><dd>{offerings.filter(item => item.problem).length}</dd></div></dl>
+    <PageHeading title="Organizer workspace" meta={<span>{DATE_LABEL}, 2026</span>} />
+    {data ? <div className="workspace">
       <OrganizerSections active={tab} choose={setTab} />
-      {tab === "Offerings" && <Offerings data={data} />}
+      {tab === "Offerings" && <Offerings data={data} openImports={() => setTab("Imports & history")} />}
       {tab === "Rooms" && <Rooms data={data} />}
       {tab === "Presenters" && <Presenters data={data} />}
       {tab === "Imports & history" && <Imports data={data} />}
-    </> : <Loading label="Loading organizer workspace…" />}
+    </div> : <Loading label="Loading organizer workspace…" />}
   </main></>;
 }

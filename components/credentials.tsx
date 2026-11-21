@@ -1,29 +1,14 @@
 "use client";
 import { useSignInWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { useMutation } from "convex/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/convex/_generated/api";
 import { DATE_LABEL } from "@/lib/event";
-import { destination, Masthead, OfflineNotice, SignOut, useViewer } from "./portal";
-import { Button, Input, PasswordInput } from "./ui";
-
-function AuthFrame({ title, children, date = false }: { title: string; children: React.ReactNode; date?: boolean }) {
-  return <>
-    <Masthead />
-    <main id="main" className="auth-shell shell">
-      <OfflineNotice />
-      <div className="auth-panel">
-        <div className="auth-heading">
-          {date && <p className="date-line"><CalendarDays size={17} aria-hidden /> {DATE_LABEL}, 2026</p>}
-          <h1>{title}</h1>
-        </div>
-        {children}
-      </div>
-    </main>
-  </>;
-}
+import { AuthFrame, destination, SignOut, useViewer } from "./portal";
+import { Button, Feedback, Field, Input, PasswordInput } from "./ui";
 
 export function SignIn() {
   const router = useRouter();
@@ -52,23 +37,23 @@ export function SignIn() {
     }
   }
 
-  return <AuthFrame title="Your presenter schedule" date>
-    {isAuthenticated && viewer === null ? <div className="form-card">
-      <p role="alert">This account doesn’t have access. Contact the event organizers for help.</p><SignOut />
-    </div> : <form className="form-card" onSubmit={submit}>
-      <div className="field">
-        <label htmlFor="username">Presenter ID</label>
+  return <AuthFrame title="Your presenter schedule" showConnection
+    meta={<span><CalendarDays size={16} aria-hidden /> {DATE_LABEL}, 2026</span>}
+    footer={<p>Need your ID or a password reset? <strong>Contact the event organizers.</strong></p>}>
+    {isAuthenticated && viewer === null ? <div className="form-stack">
+      <Feedback tone="error">This account doesn’t have access. Contact the event organizers for help.</Feedback>
+      <SignOut />
+    </div> : <form className="form-stack" onSubmit={submit}>
+      <Field id="username" label="Presenter ID" hint="Organizers can use their organizer ID here.">
         <Input id="username" name="username" placeholder="P1234" autoComplete="username" autoCapitalize="characters"
-          spellCheck={false} required maxLength={32} aria-describedby="login-hint" />
-      </div>
+          spellCheck={false} required maxLength={32} aria-describedby="username-hint" />
+      </Field>
       <PasswordInput id="password" label="Password" autoComplete="current-password" />
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <Feedback tone="error">{error}</Feedback>}
       <Button type="submit" className="full-width" variant="primary" disabled={pending || continuing || Boolean(viewer)}>
         {pending || continuing || viewer ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="form-hint" id="login-hint">Organizers sign in here with their organizer ID.</p>
     </form>}
-    <aside className="help"><strong>Lost your credentials?</strong><p>Contact the event organizers for your ID or a password reset.</p></aside>
   </AuthFrame>;
 }
 
@@ -109,17 +94,18 @@ export function ChangePassword() {
     setBusy(false);
   }
 
-  return <AuthFrame title={viewer?.mustChange ? "Set your own password" : "Change password"}>
-    <p className="auth-intro">{viewer?.mustChange ? "Replace your temporary password to open your schedule." : "Enter your current password to choose a new one."}</p>
-    <form className="form-card" onSubmit={submit}>
+  return <AuthFrame title={viewer?.mustChange ? "Set your own password" : "Change password"} showConnection
+    description={viewer?.mustChange ? "Replace your temporary password to open your schedule." : undefined}
+    footer={viewer?.mustChange ? <SignOut /> : <Button asChild variant="quiet">
+      <Link href={viewer?.role === "admin" ? "/admin" : "/account"}><ArrowLeft size={16} aria-hidden /> {viewer?.role === "admin" ? "Organizer workspace" : "Account"}</Link>
+    </Button>}>
+    <form className="form-stack" onSubmit={submit}>
       <input type="text" name="username" autoComplete="username" value={viewer?.username ?? ""} readOnly className="sr-only" tabIndex={-1} aria-label="Username" />
       <PasswordInput id="current" label={viewer?.mustChange ? "Current temporary password" : "Current password"} autoComplete="current-password" />
-      <PasswordInput id="new" label="New password" autoComplete="new-password" minimum={15} />
-      <p className="form-hint">Use at least 15 characters.</p>
+      <PasswordInput id="new" label="New password" autoComplete="new-password" minimum={15} hint="Use at least 15 characters." />
       <PasswordInput id="confirm" label="Confirm new password" autoComplete="new-password" minimum={15} />
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <Feedback tone="error">{error}</Feedback>}
       <Button type="submit" className="full-width" variant="primary" disabled={busy}>{busy ? "Saving…" : "Save password"}</Button>
     </form>
-    <div className="help"><SignOut /></div>
   </AuthFrame>;
 }
