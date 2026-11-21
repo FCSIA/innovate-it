@@ -1,0 +1,73 @@
+name: Production deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: innovate-it-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_CONVEX_URL: ${{ vars.NEXT_PUBLIC_CONVEX_URL }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate the release
+        run: |
+          : "${NEXT_PUBLIC_CONVEX_URL:?Set the production Convex URL in Actions variables}"
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Check production deployment configuration
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          : "${CONVEX_DEPLOY_KEY:?Configure the production Convex deploy key}"
+          : "${VERCEL_TOKEN:?Configure the Vercel deployment token}"
+          : "${VERCEL_ORG_ID:?Configure the Vercel organization ID}"
+          : "${VERCEL_PROJECT_ID:?Configure the Vercel project ID}"
+
+      - name: Deploy Convex functions
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: npm exec -- convex deploy --typecheck enable
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npm exec --yes --package=vercel@53.1.0 -- vercel deploy --prod --yes --archive=tgz \
+            --meta "workflowCommit=$GITHUB_SHA"
+
+      - name: Verify the production sign-in page
+        run: |
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
+            https://innovate-it-one.vercel.app/login --output "$RUNNER_TEMP/innovate-it-login.html"
+          grep --quiet 'Your presenter schedule' "$RUNNER_TEMP/innovate-it-login.html"

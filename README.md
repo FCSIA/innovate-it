@@ -103,12 +103,17 @@ Set `PORTAL_TEST_SCHEDULE` to the original JSON file to include source-specific 
 
 ### Production release
 
-The Vercel project is `rebantos-projects/innovate-it`. Its production `NEXT_PUBLIC_CONVEX_URL` points to `https://focused-chipmunk-948.convex.cloud`. The GitHub repository is [FCSIA/innovate-it](https://github.com/FCSIA/innovate-it).
+The [Production deploy workflow](.github/workflows/production.yml) runs on pushes to `main`. It validates the application, deploys the Convex functions, then uploads the frontend to the existing Vercel project with the Vercel CLI. It finishes by checking the live sign-in page. The workflow can also be run manually from **Actions → Production deploy** on `main`.
 
-1. For backend changes, run `npx convex deploy` from the linked Innovate IT checkout and verify the production target.
-2. For frontend changes, run `vercel deploy --prod --scope rebantos-projects` from the Vercel-linked checkout.
-3. Confirm the live sign-in page loads and an organizer can open the workspace.
+This is the same deployment approach used by [IA App](https://github.com/FCSIA/ia-app/blob/main/.github/workflows/prod.yml). GitHub Actions drives the release because Vercel Hobby’s native Git integration cannot deploy from a private organization repository. [Vercel Git documentation](https://vercel.com/docs/git#using-hobby-teams)
 
-The `CONVEX_DEPLOY_KEY` is only needed for automated Convex deployments. Keep it private and use the key for the intended deployment.
+| GitHub Actions setting | Purpose |
+| --- | --- |
+| Variable `NEXT_PUBLIC_CONVEX_URL` | Production Convex URL used for validation. Keep it in sync with the Vercel production environment. |
+| Variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` | Target the existing `rebantos-projects/innovate-it` Vercel project. |
+| Secret `CONVEX_DEPLOY_KEY` | Authorizes code deployment to Innovate IT’s production Convex deployment. |
+| Secret `VERCEL_TOKEN` | Authorizes the Vercel CLI to upload the frontend. |
+
+For a manual release from a linked local checkout, run `npx convex deploy` for backend changes and `vercel deploy --prod --scope rebantos-projects` for frontend changes. Verify the production target before running either command.
 
 The Fluid Functionalism modules are distributed under the [MIT license](FLUID-FUNCTIONALISM-LICENSE). Temporary passphrases draw from the [EFF short word list](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases).
