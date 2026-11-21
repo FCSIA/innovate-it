@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/ia-orbit.png", apple: "/brand/ia-orbit.png" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f9faf9" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f8f7f4" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

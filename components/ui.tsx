@@ -1,7 +1,7 @@
 "use client";
 import { Slot } from "@radix-ui/react-slot";
 import { Eye, EyeOff } from "lucide-react";
-import { useState, type ComponentProps } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 
 export function Button({ variant = "secondary", asChild, className, ...props }: ComponentProps<"button"> & {
   variant?: "primary" | "secondary" | "quiet" | "danger";
@@ -16,19 +16,48 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input data-slot="input" className={["input", className].filter(Boolean).join(" ")} {...props} />;
 }
 
-export function PasswordInput({ id, label, autoComplete, minimum }: {
-  id: string; label: string; autoComplete: string; minimum?: number;
-}) {
-  const [visible, setVisible] = useState(false);
+export function PageHeading({ title, meta, description }: { title: string; meta?: ReactNode; description?: string }) {
+  return <header className="page-heading">
+    {meta && <div className="page-meta">{meta}</div>}
+    <h1>{title}</h1>
+    {description && <p className="muted">{description}</p>}
+  </header>;
+}
+
+export function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
   return <div className="field">
     <label htmlFor={id}>{label}</label>
+    {children}
+    {hint && <p className="form-hint" id={id + "-hint"}>{hint}</p>}
+  </div>;
+}
+
+export function SelectField({ label, children, value, onChange }: {
+  label: string; children: ReactNode; value: string; onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return <Field id={id} label={label}>
+    <select id={id} className="input" value={value} onChange={event => onChange(event.target.value)}>{children}</select>
+  </Field>;
+}
+
+export function Feedback({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
+  return <p className={"feedback " + tone} role={tone === "error" ? "alert" : "status"}>{children}</p>;
+}
+
+export function PasswordInput({ id, label, autoComplete, minimum, hint }: {
+  id: string; label: string; autoComplete: string; minimum?: number; hint?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return <Field id={id} label={label} hint={hint}>
     <div className="password-field">
       <Input id={id} name={id} type={visible ? "text" : "password"} autoComplete={autoComplete}
+        aria-describedby={hint ? id + "-hint" : undefined}
         required minLength={minimum} maxLength={256} spellCheck={false} autoCapitalize="none" />
       <button className="password-toggle" type="button" aria-label={(visible ? "Hide " : "Show ") + label.toLowerCase()}
-        aria-controls={id} aria-pressed={visible} onClick={() => setVisible(value => !value)}>
-        {visible ? <EyeOff aria-hidden size={19} /> : <Eye aria-hidden size={19} />}
+        aria-controls={id} onClick={() => setVisible(value => !value)}>
+        {visible ? <EyeOff aria-hidden size={18} /> : <Eye aria-hidden size={18} />}
       </button>
     </div>
-  </div>;
+  </Field>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardList, DoorOpen, History, UsersRound } from "lucide-react";
 import { LayoutGroup, MotionConfig, motion } from "motion/react";
 import { useId, useRef } from "react";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
@@ -8,6 +9,13 @@ import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
 export const organizerSections = ["Offerings", "Rooms", "Presenters", "Imports & history"] as const;
 export type OrganizerSection = (typeof organizerSections)[number];
+
+const sectionIcons = {
+  Offerings: ClipboardList,
+  Rooms: DoorOpen,
+  Presenters: UsersRound,
+  "Imports & history": History,
+};
 
 function SectionButton({ label, index, active, choose, registerItem }: {
   label: OrganizerSection;
@@ -18,11 +26,12 @@ function SectionButton({ label, index, active, choose, registerItem }: {
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   useRegisterFluidHoverItem(registerItem, index, ref);
+  const Icon = sectionIcons[label];
   return (
     <button type="button" ref={ref} aria-pressed={active} onClick={() => choose(label)}>
-      {active && <motion.span aria-hidden className="absolute inset-0 rounded-ia-control border border-ia-accent-line bg-ia-tint" layoutId="selection"
+      {active && <motion.span aria-hidden className="section-selection" layoutId="selection"
         initial={false} transition={spring.moderate} />}
-      <span className="relative">{label}</span>
+      <span className="section-label"><Icon size={17} aria-hidden />{label}</span>
     </button>
   );
 }
