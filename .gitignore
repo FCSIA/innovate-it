@@ -1,0 +1,12 @@
+node_modules/
+.next/
+next-env.d.ts
+out/
+*.tsbuildinfo
+.env*
+!.env.example
+.convex/
+Innovate_IT_Schedule_Dump*.json
+*-credentials.csv
+test-results/
+playwright-report/
