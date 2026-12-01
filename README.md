@@ -2,7 +2,7 @@
 
 **Find your workshop, time, and room for Innovate IT: The Future Summit 2026.** The event takes place on **Friday, December 4, 2026**. All times in the portal are Eastern.
 
-[Open the live portal](https://innovate-it-one.vercel.app/login)
+[Open the live portal](https://innovate-it-2026.vercel.app/login)
 
 ## For presenters
 

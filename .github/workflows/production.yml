@@ -69,5 +69,5 @@ jobs:
       - name: Verify the production sign-in page
         run: |
           curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
-            https://innovate-it-one.vercel.app/login --output "$RUNNER_TEMP/innovate-it-login.html"
+            https://innovate-it-2026.vercel.app/login --output "$RUNNER_TEMP/innovate-it-login.html"
           grep --quiet 'Your presenter schedule' "$RUNNER_TEMP/innovate-it-login.html"
