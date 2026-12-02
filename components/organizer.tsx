@@ -2,7 +2,7 @@
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
-import { Download, Search } from "lucide-react";
+import { Download, Search, SlidersHorizontal } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { api } from "@/convex/_generated/api";
@@ -144,6 +144,9 @@ function Offerings({ data, openImports }: { data: Overview; openImports: () => v
   const [session, setSession] = useState("");
   const [room, setRoom] = useState("");
   const [status, setStatus] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const activeFilters = [session, room, status].filter(Boolean).length;
   const topLevel = data.offerings.filter(item => !item.groupedInto);
   const visible = topLevel.filter(item => {
     const draftId = item.draft.action === "set" ? item.draft.roomId : null;
@@ -171,17 +174,23 @@ function Offerings({ data, openImports }: { data: Overview; openImports: () => v
     <header className="workspace-heading"><h2 id="offerings-title">Offerings</h2></header>
     <dl className="summary-strip">
       <div><dt>Needs room</dt><dd>{needsRoom}</dd></div>
-      <div><dt>Unpublished drafts</dt><dd>{drafts}</dd></div>
+      <div><dt>Room drafts</dt><dd>{drafts}</dd></div>
       <div><dt>Draft conflicts</dt><dd className={conflicts ? "error" : undefined}>{conflicts}</dd></div>
     </dl>
-    <div className="filter-bar">
-      <SearchField label="Find an offering" placeholder="Workshop or presenter" value={query} onChange={setQuery} />
-      <SelectField label="Session" value={session} onChange={setSession}><option value="">All sessions</option>
-        {[1, 2, 3, 4].map(id => <option key={id} value={id}>Session {id}</option>)}</SelectField>
-      <SelectField label="Room" value={room} onChange={setRoom}><option value="">All rooms</option>
-        {data.rooms.map(item => <option key={item._id} value={item._id}>{item.label}</option>)}</SelectField>
-      <SelectField label="Status" value={status} onChange={setStatus}><option value="">All statuses</option>
-        <option value="needs">Needs room</option><option value="draft">Has a draft</option><option value="conflict">Draft needs attention</option></SelectField>
+    <div className="filter-bar offering-filter">
+      <SearchField label="Find an offering" placeholder="Workshop or name" value={query} onChange={setQuery} />
+      <Button className="offering-filter-toggle" aria-expanded={filtersOpen} aria-controls={filtersId}
+        onClick={() => setFiltersOpen(open => !open)}>
+        <SlidersHorizontal size={16} aria-hidden /> Filters{activeFilters ? ` (${activeFilters})` : ""}
+      </Button>
+      <div className="offering-filter-options" id={filtersId} data-open={filtersOpen}>
+        <SelectField label="Session" value={session} onChange={setSession}><option value="">All sessions</option>
+          {[1, 2, 3, 4].map(id => <option key={id} value={id}>Session {id}</option>)}</SelectField>
+        <SelectField label="Room" value={room} onChange={setRoom}><option value="">All rooms</option>
+          {data.rooms.map(item => <option key={item._id} value={item._id}>{item.label}</option>)}</SelectField>
+        <SelectField label="Status" value={status} onChange={setStatus}><option value="">All statuses</option>
+          <option value="needs">Needs room</option><option value="draft">Has a draft</option><option value="conflict">Draft needs attention</option></SelectField>
+      </div>
     </div>
     <p className="results" role="status">{visible.length} of {topLevel.length} offerings</p>
     {!visible.length && <Notice>No offerings match these filters.</Notice>}

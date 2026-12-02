@@ -31,7 +31,7 @@ function SectionButton({ label, index, active, choose, registerItem }: {
     <button type="button" ref={ref} aria-pressed={active} onClick={() => choose(label)}>
       {active && <motion.span aria-hidden className="section-selection" layoutId="selection"
         initial={false} transition={spring.moderate} />}
-      <span className="section-label"><Icon size={17} aria-hidden />{label}</span>
+      <span className="section-label"><Icon size={17} aria-hidden /><span>{label}</span></span>
     </button>
   );
 }

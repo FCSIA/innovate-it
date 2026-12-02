@@ -1,6 +1,6 @@
 "use client";
 import { Slot } from "@radix-ui/react-slot";
-import { Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 
 export function Button({ variant = "secondary", asChild, className, ...props }: ComponentProps<"button"> & {
@@ -37,7 +37,10 @@ export function SelectField({ label, children, value, onChange }: {
 }) {
   const id = useId();
   return <Field id={id} label={label}>
-    <select id={id} className="input" value={value} onChange={event => onChange(event.target.value)}>{children}</select>
+    <div className="select-control">
+      <select id={id} className="input" value={value} onChange={event => onChange(event.target.value)}>{children}</select>
+      <ChevronDown size={16} aria-hidden />
+    </div>
   </Field>;
 }
 

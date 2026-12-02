@@ -117,22 +117,21 @@ try {
   await expect(page.getByRole("heading", { name: "Your presenter schedule" })).toBeVisible();
   const brand = page.getByRole("img", { name: "Innovation Academy" });
   await expect(brand).toBeVisible();
-  assert.equal(await brand.evaluate(image => (image as HTMLImageElement).naturalWidth), 192);
-  async function viewportChecks(label: string) {
-    for (const [width, height] of [[360, 800], [375, 812], [390, 844], [414, 896], [430, 932], [768, 1024], [844, 390], [1440, 900]]) {
-      await page.setViewportSize({ width, height });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-      assert.equal(overflow, false, label + " overflows at " + width);
-      if ([390, 1440].includes(width)) await page.screenshot({ path: "test-results/screens/" + label + "-" + width + ".png", fullPage: true });
+  await expect.poll(() => brand.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(192);
+  async function viewportChecks(current: typeof page, label: string, screenshots = false) {
+    for (const [width, height] of [[320, 568], [360, 800], [375, 812], [390, 844], [414, 896], [430, 932], [768, 1024], [844, 390], [1440, 900]]) {
+      await current.setViewportSize({ width, height });
+      await expect.poll(() => current.evaluate(() => document.documentElement.scrollWidth), {
+        message: label + " overflows at " + width,
+      }).toBeLessThanOrEqual(width);
+      if (screenshots && [390, 1440].includes(width)) await current.screenshot({ path: "test-results/screens/" + label + "-" + width + ".png", fullPage: true });
     }
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.addStyleTag({ content: "html { font-size: 200% }" });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, label + " overflows at 200% text size");
-    await page.evaluate(() => {
-      for (const style of document.querySelectorAll("style")) if (style.textContent === "html { font-size: 200% }") style.remove();
-    });
+    await current.setViewportSize({ width: 390, height: 844 });
+    const enlarged = await current.addStyleTag({ content: "html { font-size: 200% }" });
+    assert.equal(await current.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, label + " overflows at 200% text size");
+    await enlarged.evaluate(style => style.remove());
   }
-  await viewportChecks("login");
+  await viewportChecks(page, "login", true);
   async function formSignIn(current: typeof page, username: string, password: string) {
     await current.getByLabel("Presenter ID").fill(username);
     await current.getByLabel("Password", { exact: true }).fill(password);
@@ -204,7 +203,10 @@ try {
   await expect(page.getByText("Room A", { exact: true }).last()).toBeVisible();
   await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
   await page.emulateMedia({ media: "screen" });
-  await viewportChecks("schedule");
+  await viewportChecks(page, "schedule", true);
+  await page.getByRole("link", { name: "Account" }).click();
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await viewportChecks(page, "account");
   await draft(other.id, { action: "set", roomId: roomA });
   assert.match((await current(other.id)).problem ?? "", /session 2/);
   await assert.rejects(() => publish(other.id), /already published/);
@@ -234,14 +236,26 @@ try {
   await adminVisualPage.goto(web + "/login");
   await formSignIn(adminVisualPage, organizerId, organizerPassword);
   await expect(adminVisualPage.getByLabel("Find an offering")).toBeVisible();
-  for (const width of [360, 375, 390, 414, 430, 768, 844, 1440]) {
-    await adminVisualPage.setViewportSize({ width, height: width === 844 ? 390 : 844 });
-    assert.equal(await adminVisualPage.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    if ([390, 1440].includes(width)) await adminVisualPage.screenshot({ path: "test-results/screens/admin-" + width + ".png", fullPage: true });
+  const filters = adminVisualPage.getByRole("button", { name: /^Filters/ });
+  const sessionFilter = adminVisualPage.getByLabel("Session", { exact: true });
+  await expect(sessionFilter).toBeHidden();
+  await filters.click();
+  await expect(filters).toHaveAttribute("aria-expanded", "true");
+  await sessionFilter.selectOption("1");
+  await expect(adminVisualPage.getByText("1 of 2 offerings")).toBeVisible();
+  await filters.click();
+  await expect(filters).toHaveText("Filters (1)");
+  await expect(sessionFilter).toBeHidden();
+  await adminVisualPage.setViewportSize({ width: 1024, height: 768 });
+  await expect(filters).toBeHidden();
+  await expect(sessionFilter).toHaveValue("1");
+  await sessionFilter.selectOption("");
+  await viewportChecks(adminVisualPage, "admin", true);
+  for (const section of ["Rooms", "Presenters", "Imports & history"]) {
+    await adminVisualPage.getByRole("button", { name: section, exact: true }).click();
+    await expect(adminVisualPage.getByRole("heading", { name: section, exact: true })).toBeVisible();
+    await viewportChecks(adminVisualPage, section);
   }
-  await adminVisualPage.setViewportSize({ width: 390, height: 844 });
-  await adminVisualPage.addStyleTag({ content: "html { font-size: 200% }" });
-  assert.equal(await adminVisualPage.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 
   const reset = await admin.mutation(api.auth.issue, { presenterId: alex.id, reset: true });
   assert.equal(reset.username, alex.code);
