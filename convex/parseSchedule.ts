@@ -12,6 +12,8 @@ const source = z.object({
   date: z.enum(["December 4th, 2026", EVENT_DATE]),
   exported_at: z.string().min(1),
   sessions: z.array(z.object({ id: slot, name: text, time: text })).length(4),
+  rooms: z.array(z.object({ id, name: z.string().trim().max(100).nullish(), room_number: z.string().trim().max(100).nullish(),
+    floor_name: z.string().trim().max(60).nullish(), capacity: z.number().int().min(0).max(100_000).nullish() })).max(500).optional(),
   topics: z.array(z.object({ id, name: text.min(1), type, session_length: length.nullish() })).max(200),
   volunteers: z.array(z.object({
     id,
@@ -22,6 +24,7 @@ const source = z.object({
   })).max(500),
   assignments: z.array(z.object({
     volunteer_id: id,
+    volunteer_name: text.optional(),
     session_id: slot,
     topic_id: id,
     topic_name: text,
@@ -31,6 +34,8 @@ const source = z.object({
     session_part: length,
     session_length: length,
     block_id: id.nullish(),
+    room_id: id.nullish(),
+    co_volunteers: z.array(z.object({ volunteer_id: id, volunteer_name: text, company: text.nullish() })).nullish(),
   })).max(2000),
 });
 
@@ -65,6 +70,23 @@ export function parseSchedule(raw: unknown) {
   const people = new Map(data.volunteers.map(person => [person.id, person]));
   if (topics.size !== data.topics.length) errors.push("Duplicate source topic IDs.");
   if (people.size !== data.volunteers.length) errors.push("Duplicate source volunteer IDs.");
+  const rooms = new Map(data.rooms?.map(room => [room.id, { label: room.name || room.room_number || "",
+    floor: room.floor_name ?? "", capacity: room.capacity || undefined }]));
+  if (data.rooms && rooms.size !== data.rooms.length) errors.push("Duplicate source room IDs.");
+  const derived = new Map<string, (typeof data.volunteers)[number]>();
+  for (const row of data.assignments) {
+    for (const person of [{ volunteer_id: row.volunteer_id, volunteer_name: row.volunteer_name, company: undefined }, ...(row.co_volunteers ?? [])]) {
+      const name = person.volunteer_name?.trim();
+      if (people.has(person.volunteer_id) || !name) continue;
+      const existing = derived.get(person.volunteer_id);
+      if (existing && existing.name !== name) errors.push("Inconsistent assignment names for " + person.volunteer_id + ".");
+      const entry = existing ?? { id: person.volunteer_id, name, company: person.company, available_sessions: [] };
+      if (!entry.available_sessions.includes(row.session_id)) entry.available_sessions.push(row.session_id);
+      derived.set(entry.id, entry);
+    }
+  }
+  for (const [key, person] of derived) people.set(key, person);
+  data.volunteers = [...people.values()];
   const sessions: { order: number; start: number; end: number }[] = [];
   for (const session of data.sessions.toSorted((a, b) => a.id - b.id)) {
     try {
@@ -106,8 +128,13 @@ export function parseSchedule(raw: unknown) {
       errors.push(key + " references an unknown presenter or topic.");
       continue;
     }
-    if (assignmentKeys.has(key)) errors.push(key + " has conflicting assignments.");
-    assignmentKeys.add(key);
+    for (const presenterId of new Set([person.id, ...(assignment.co_volunteers ?? []).map(co => co.volunteer_id)])) {
+      const personSlot = presenterId + ":" + assignment.session_id;
+      if (!people.has(presenterId)) errors.push(personSlot + " references an unknown co-presenter.");
+      if (assignmentKeys.has(personSlot)) errors.push(personSlot + " has conflicting assignments.");
+      assignmentKeys.add(personSlot);
+    }
+    if (assignment.room_id && !rooms.get(assignment.room_id)?.label) errors.push(key + " references an unknown room.");
     if (!person.available_sessions.includes(assignment.session_id)) warnings.push({
       key: "availability:" + key, kind: "availability", sourceIds: [person.id],
       message: "Assigned in session " + assignment.session_id + " outside recorded availability.",
@@ -134,7 +161,14 @@ export function parseSchedule(raw: unknown) {
       errors.push("Invalid or incomplete multi-session block for " + first.volunteer_id + " in session " + first.session_id + ".");
       continue;
     }
-    offerings.push({ key, topicId: first.topic_id, sessions: ordered.map(row => row.session_id), parts: ordered });
+    const assignedRooms = new Set(ordered.flatMap(row => row.room_id ? [row.room_id] : []));
+    if (assignedRooms.size > 1) errors.push("Conflicting rooms for a multi-session block: " + key + ".");
+    const roomId = [...assignedRooms][0];
+    const room = roomId ? rooms.get(roomId) : null;
+    offerings.push({ key, topicId: first.topic_id, sessions: ordered.map(row => row.session_id),
+      room: data.rooms ? room ?? null : undefined, parts: ordered.map(row => ({ ...row,
+        presenterIds: [...new Set([row.volunteer_id, ...(row.co_volunteers ?? []).map(co => co.volunteer_id)])],
+      })) });
   }
   return errors.length ? { ok: false as const, errors: errors.slice(0, 50) } :
     { ok: true as const, data, warnings, sessions, offerings };

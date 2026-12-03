@@ -66,8 +66,11 @@ jobs:
           npm exec --yes --package=vercel@53.1.0 -- vercel deploy --prod --yes --archive=tgz \
             --meta "workflowCommit=$GITHUB_SHA"
 
-      - name: Verify the production sign-in page
+      - name: Verify the public directory and organizer sign-in
         run: |
           curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
+            https://innovate-it-2026.vercel.app/ --output "$RUNNER_TEMP/innovate-it-home.html"
+          grep --quiet 'Find your schedule' "$RUNNER_TEMP/innovate-it-home.html"
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
             https://innovate-it-2026.vercel.app/login --output "$RUNNER_TEMP/innovate-it-login.html"
-          grep --quiet 'Your presenter schedule' "$RUNNER_TEMP/innovate-it-login.html"
+          grep --quiet 'Organizer sign-in' "$RUNNER_TEMP/innovate-it-login.html"

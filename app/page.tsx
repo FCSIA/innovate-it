@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { PresenterDirectory } from "@/components/public-schedule";
 
 export default function Home() {
-  redirect("/login");
+  return <PresenterDirectory />;
 }

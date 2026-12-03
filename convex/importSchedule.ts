@@ -2,11 +2,16 @@ import { v } from "convex/values";
 import { internalMutation, mutation, type MutationCtx } from "./_generated/server";
 import { uniquePresenterCode } from "./auth";
 import { audit, requireAdmin } from "./access";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { parseSchedule } from "./parseSchedule";
 import { EVENT_DATE, EVENT_NAME, EVENT_ZONE } from "../lib/event";
 
 type Plan = Extract<ReturnType<typeof parseSchedule>, { ok: true }>;
+
+function sourceRoom(offering: Plan["offerings"][number], prior?: Doc<"offerings">) {
+  if (prior?.publishedAt !== undefined || prior?.groupedInto || (prior && prior.draft.action !== "none")) return undefined;
+  return offering.room;
+}
 
 async function validateReimport(ctx: MutationCtx, parsed: Plan) {
   const [existing, topics, presenters, rooms] = await Promise.all([
@@ -20,7 +25,8 @@ async function validateReimport(ctx: MutationCtx, parsed: Plan) {
   const topicIds = new Map(topics.map(topic => [topic._id, topic.sourceId]));
   const groupedParents = new Set(existing.flatMap(row => row.groupedInto ? [row.groupedInto] : []));
   const aliases = new Map(presenters.map(person => [person.sourceId, person.linkedTo ?? person._id]));
-  const activeRooms = new Set(rooms.filter(room => room.active).map(room => room._id));
+  const roomsById = new Map(rooms.map(room => [room._id, room]));
+  const roomsByLabel = new Map(rooms.map(room => [room.normalized, room]));
   const roomSlots = new Map<string, string>();
   const presenterSlots = new Map<string, string>();
   for (const offering of parsed.offerings) {
@@ -34,22 +40,27 @@ async function validateReimport(ctx: MutationCtx, parsed: Plan) {
         (prior.publishedRoomId || prior.draft.action !== "none" || primary || groupedParents.has(prior._id))) {
       errors.push("Resolve the room or co-presenter link before changing this block: " + offering.key);
     }
-    if (prior?.publishedRoomId && !primary) {
-      if (!activeRooms.has(prior.publishedRoomId)) errors.push("A returning offering references an inactive room.");
+    const importedRoom = sourceRoom(offering, prior);
+    const published = prior?.publishedRoomId ? roomsById.get(prior.publishedRoomId) : undefined;
+    const normalized = importedRoom === undefined ? published?.normalized : importedRoom?.label.toLowerCase();
+    if (normalized && !primary) {
+      if (roomsByLabel.get(normalized)?.active === false) errors.push("The schedule references an inactive room: " + normalized + ".");
       for (const session of offering.sessions) {
-        const key = prior.publishedRoomId + ":" + session;
-        if (roomSlots.has(key)) errors.push("Existing room publications would conflict in session " + session + ".");
+        const key = JSON.stringify([normalized, session]);
+        if (roomSlots.has(key)) errors.push("Room " + normalized + " would be booked twice in session " + session + ".");
         roomSlots.set(key, offering.key);
       }
     }
     for (const row of offering.parts) {
-      const key = JSON.stringify([aliases.get(row.volunteer_id) ?? row.volunteer_id, row.session_id]);
-      const previous = presenterSlots.get(key);
-      if (previous && previous !== effectiveKey) errors.push("A linked identity would have conflicting offerings in session " + row.session_id + ".");
-      presenterSlots.set(key, effectiveKey);
+      for (const presenterId of row.presenterIds) {
+        const key = JSON.stringify([aliases.get(presenterId) ?? presenterId, row.session_id]);
+        const previous = presenterSlots.get(key);
+        if (previous && previous !== effectiveKey) errors.push("A linked identity would have conflicting offerings in session " + row.session_id + ".");
+        presenterSlots.set(key, effectiveKey);
+      }
     }
   }
-  return errors.slice(0, 50);
+  return { errors: errors.slice(0, 50), roomsByLabel };
 }
 
 async function importSchedule(ctx: MutationCtx, json: string, dryRun: boolean, actor?: Id<"users">) {
@@ -57,12 +68,14 @@ async function importSchedule(ctx: MutationCtx, json: string, dryRun: boolean, a
     let raw: unknown;
     try { raw = JSON.parse(json); } catch { raw = null; }
     const parsed = parseSchedule(raw);
-    const errors = parsed.ok ? await validateReimport(ctx, parsed) : parsed.errors;
+    const validation = parsed.ok ? await validateReimport(ctx, parsed) : { errors: parsed.errors, roomsByLabel: new Map<string, Doc<"rooms">>() };
+    const { errors } = validation;
     const report = {
       exportedAt: parsed.ok ? parsed.data.exported_at : "",
       applied: parsed.ok && !dryRun && !errors.length,
       presenters: parsed.ok ? parsed.data.volunteers.length : 0,
-      assignments: parsed.ok ? parsed.data.assignments.length : 0,
+      assignments: parsed.ok ? parsed.offerings.reduce((total, offering) => total +
+        offering.parts.reduce((count, row) => count + row.presenterIds.length, 0), 0) : 0,
       offerings: parsed.ok ? parsed.offerings.length : 0,
       topics: parsed.ok ? parsed.data.topics.length : 0,
       warnings: parsed.ok ? parsed.warnings : [],
@@ -84,7 +97,9 @@ async function importSchedule(ctx: MutationCtx, json: string, dryRun: boolean, a
     const people = new Map<string, Id<"presenters">>();
     for (const person of parsed.data.volunteers) {
       const existing = await ctx.db.query("presenters").withIndex("by_source", q => q.eq("sourceId", person.id)).unique();
-      const fields = { sourceId: person.id, name: person.name, company: person.company?.trim() ?? "", email: person.email?.trim() ?? "" };
+      const fields = { sourceId: person.id, name: person.name,
+        company: person.company === undefined ? existing?.company ?? "" : person.company?.trim() ?? "",
+        email: person.email === undefined ? existing?.email ?? "" : person.email?.trim() ?? "" };
       if (existing) {
         await ctx.db.patch(existing._id, fields);
         people.set(person.id, existing._id);
@@ -107,24 +122,39 @@ async function importSchedule(ctx: MutationCtx, json: string, dryRun: boolean, a
     const existingAssignments = new Map(currentAssignments.map(item => [item.sourceKey, item]));
     const seenOfferings = new Set<string>();
     const seenAssignments = new Set<string>();
+    const roomIds = new Map([...validation.roomsByLabel].map(([label, room]) => [label, room._id]));
     for (const offering of parsed.offerings) {
       seenOfferings.add(offering.key);
       const existing = existingOfferings.get(offering.key);
       const fields = { sourceKey: offering.key, topicId: topics.get(offering.topicId)!, sessions: offering.sessions, active: true };
-      if (existing) await ctx.db.patch(existing._id, fields);
+      const room = sourceRoom(offering, existing);
+      let publishedRoomId = existing?.publishedRoomId ?? null;
+      if (room === null) publishedRoomId = null;
+      if (room) {
+        const normalized = room.label.toLowerCase();
+        publishedRoomId = roomIds.get(normalized) ?? await ctx.db.insert("rooms", {
+          ...room, normalized, building: "", directions: "", active: true,
+        });
+        roomIds.set(normalized, publishedRoomId);
+      }
+      if (existing) await ctx.db.patch(existing._id, { ...fields, publishedRoomId,
+        revision: existing.revision + Number(publishedRoomId !== existing.publishedRoomId) });
       const offeringId = existing?._id ?? await ctx.db.insert("offerings", {
-        ...fields, draft: { action: "none" }, publishedRoomId: null, revision: 0,
+        ...fields, draft: { action: "none" }, publishedRoomId, revision: 0,
       });
       for (const row of offering.parts) {
-        const sourceKey = JSON.stringify([offering.key, row.session_id]);
-        const existingRow = existingAssignments.get(sourceKey);
-        seenAssignments.add(sourceKey);
-        const assignment = {
-          sourceKey, offeringId, presenterId: people.get(row.volunteer_id)!, session: row.session_id,
-          part: row.session_part, source: row.source, blockId: row.block_id ?? undefined, manual: row.is_manual, active: true,
-        };
-        if (existingRow) await ctx.db.patch(existingRow._id, assignment);
-        else await ctx.db.insert("assignments", assignment);
+        for (const presenterId of row.presenterIds) {
+          const sourceKey = JSON.stringify(presenterId === row.volunteer_id
+            ? [offering.key, row.session_id] : [offering.key, row.session_id, presenterId]);
+          const existingRow = existingAssignments.get(sourceKey);
+          seenAssignments.add(sourceKey);
+          const assignment = {
+            sourceKey, offeringId, presenterId: people.get(presenterId)!, session: row.session_id,
+            part: row.session_part, source: row.source, blockId: row.block_id ?? undefined, manual: row.is_manual, active: true,
+          };
+          if (existingRow) await ctx.db.patch(existingRow._id, assignment);
+          else await ctx.db.insert("assignments", assignment);
+        }
       }
     }
     for (const item of currentOfferings) {

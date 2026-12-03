@@ -37,16 +37,16 @@ export function SignIn() {
     }
   }
 
-  return <AuthFrame title="Your presenter schedule" showConnection
+  return <AuthFrame title="Organizer sign-in" showConnection
     meta={<span><CalendarDays size={16} aria-hidden /> {DATE_LABEL}, 2026</span>}
-    footer={<p>Need your ID or a password reset? <strong>Contact the event organizers.</strong></p>}>
+    footer={<Link className="nav-link" href="/"><ArrowLeft size={16} aria-hidden /> Public schedule</Link>}>
     {isAuthenticated && viewer === null ? <div className="form-stack">
       <Feedback tone="error">This account doesn’t have access. Contact the event organizers for help.</Feedback>
       <SignOut />
     </div> : <form className="form-stack" onSubmit={submit}>
-      <Field id="username" label="Presenter ID" hint="Organizers can use their organizer ID here.">
-        <Input id="username" name="username" placeholder="P1234" autoComplete="username" autoCapitalize="characters"
-          spellCheck={false} required maxLength={32} aria-describedby="username-hint" />
+      <Field id="username" label="Organizer or presenter ID">
+        <Input id="username" name="username" autoComplete="username" autoCapitalize="characters"
+          spellCheck={false} required maxLength={32} />
       </Field>
       <PasswordInput id="password" label="Password" autoComplete="current-password" />
       {error && <Feedback tone="error">{error}</Feedback>}

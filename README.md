@@ -2,31 +2,32 @@
 
 **Find your workshop, time, and room for Innovate IT: The Future Summit 2026.** The event takes place on **Friday, December 4, 2026**. All times in the portal are Eastern.
 
-[Open the live portal](https://innovate-it-2026.vercel.app/login)
+[Open the live portal](https://innovate-it-2026.vercel.app)
 
 ## For presenters
 
-1. Get your **Presenter ID** and temporary passphrase from an event organizer. New IDs look like `P1234`.
-2. Sign in and choose a new password on your first visit.
-3. Open **Your schedule** to see your workshops across all four sessions. Print the agenda if you want a paper copy.
+Open **Presenters**, search for your name, and tap it to see your workshops, times, and rooms. Anyone with the link can open the schedule without an account.
 
-**Room TBD** means you have a workshop and its room hasn’t been published yet. **No presentation scheduled** means you’re free during that session. If you lose your credentials, ask an organizer for a reset.
+**Room TBD** means the organizers haven’t published a room yet. **No presentation scheduled** means you’re free during that session.
+
+## For visitors
+
+Open **Sessions** to browse by time. Search the selected session by workshop, presenter, or room, and filter by teacher or student workshops.
 
 ## For organizers
 
-Sign in with your organizer ID in the same **Presenter ID** field. The portal will open the organizer workspace.
+Choose **Organizer sign-in** and enter your organizer ID and password to open the workspace.
 
 | I want to… | Where to go |
 | --- | --- |
 | Find a workshop and assign a room | **Offerings** → open the workshop → select a room → **Save draft** → **Publish** |
 | Add or edit a venue room | **Rooms** |
-| Give a presenter access or reset their password | **Presenters** → open the presenter → **Issue credentials** or **Reset password** |
 | Check how a presenter sees the schedule | **Presenters** → open the presenter → **Preview schedule** |
 | Load a revised schedule or review changes | **Imports & history** |
 
 Presenters see a room change after you publish it. One room assignment covers both slots of a paired workshop. Convex blocks publication if the room is already booked in either slot.
 
-Each temporary passphrase has four short words and three digits. Copy it from the one-time panel and share it privately. A reset ends the presenter’s previous sessions and keeps their ID. Existing issued IDs continue to work. The presenter CSV contains account and scheduling metadata only.
+The public pages expose presenter names, workshops, times, and published room details. Contact details, upload controls, and organizer activity require sign-in.
 
 ## How it works
 
@@ -34,13 +35,13 @@ The site runs on **Next.js and React** on Vercel. **Convex** stores the schedule
 
 ```mermaid
 flowchart LR
-  Browser["Presenter or organizer browser"]
+  Browser["Presenter, visitor, or organizer browser"]
   Frontend["Next.js on Vercel"]
   Convex["Convex functions and database"]
   Import["Schedule export"]
   Browser -->|"Page requests and sign-in"| Frontend
   Frontend -->|"Session creation and refresh"| Convex
-  Browser -->|"Authenticated data and live updates"| Convex
+  Browser -->|"Public schedule and authorized organizer data"| Convex
   Import -->|"Validated organizer or CLI import"| Convex
 ```
 
@@ -52,7 +53,7 @@ flowchart LR
 | `convex/schedule.ts` and `convex/rooms.ts` | Read presenter-specific schedules and enforce draft, publish, and room-conflict rules |
 | `convex/schema.ts`, `convex/importSchedule.ts`, and `convex/parseSchedule.ts` | Define the data model and validate and import the schedule |
 
-The schedule export supplies presenters, topics, sessions, and assignments. Organizers manage rooms separately. Importing a revised export preserves matching presenter IDs, account links, and room edits. The import reports issues such as duplicate contact emails and never joins accounts based on email alone.
+The source export supplies presenters, topics, sessions, assignments, and scheduled rooms. The importer recognizes co-presenters and keeps published organizer room overrides and existing account links. It reports inconsistent topic details and duplicate or malformed contacts for review.
 
 ## Run it locally
 

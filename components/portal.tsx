@@ -33,12 +33,16 @@ export function OfflineNotice() {
   return <p className="notice offline" role="status"><WifiOff size={16} aria-hidden /> Connection interrupted. Schedule updates may be delayed.</p>;
 }
 
-export function Masthead({ mode = "public" }: { mode?: "public" | "presenter" | "admin" }) {
+export function Masthead({ mode = "public" }: { mode?: "public" | "guest" | "presenter" | "admin" }) {
   const route = usePathname();
   return <header className="masthead">
     <div className={"masthead-inner" + (mode === "admin" ? " masthead-wide" : "")}>
       <Brand />
       {mode === "public" && <span className="header-edition">The Future Summit 2026</span>}
+      {mode === "guest" && <nav aria-label="Event">
+        <Link className="nav-link" href="/" aria-current={route === "/" ? "page" : route.startsWith("/presenters/") ? "location" : undefined}>Presenters</Link>
+        <Link className="nav-link" href="/sessions" aria-current={route === "/sessions" ? "page" : undefined}>Sessions</Link>
+      </nav>}
       {mode === "presenter" && <nav aria-label="Presenter">
         <Link className="nav-link" href="/schedule" aria-current={route === "/schedule" ? "page" : undefined}><CalendarDays size={16} aria-hidden /> Schedule</Link>
         <Link className="nav-link" href="/account" aria-current={route === "/account" ? "page" : undefined}><CircleUserRound size={16} aria-hidden /> Account</Link>

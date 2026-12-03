@@ -9,7 +9,7 @@ import { DATE_LABEL, featuredSession, timeRange } from "@/lib/event";
 import { Loading, Masthead, OfflineNotice, SignOut } from "./portal";
 import { Button, PageHeading } from "./ui";
 
-type Schedule = FunctionReturnType<typeof api.schedule.mine>;
+type Schedule = NonNullable<FunctionReturnType<typeof api.schedule.publicPresenter>>;
 type Assignment = NonNullable<Schedule["sessions"][number]["assignment"]>;
 
 function sessionLabel(sessions: number[]) {
@@ -20,7 +20,7 @@ function workshopLabel(assignment: Assignment) {
   return assignment.audience === "student" ? "Student workshop" : "Teacher workshop";
 }
 
-function Room({ room, repeatsDirections = false }: { room: Assignment["room"]; repeatsDirections?: boolean }) {
+export function Room({ room, repeatsDirections = false }: { room: Assignment["room"]; repeatsDirections?: boolean }) {
   const location = room && [room.building, room.floor].filter(Boolean).join(" · ");
   return <div className="room">
     <p className="room-name"><MapPin size={16} aria-hidden /><span>{room?.label ?? "Room TBD"}</span></p>
@@ -29,20 +29,21 @@ function Room({ room, repeatsDirections = false }: { room: Assignment["room"]; r
   </div>;
 }
 
-function useEventClock() {
+function useEventClock(enabled: boolean) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const tick = () => setNow(Date.now());
     const interval = window.setInterval(tick, 15_000);
     tick();
     window.addEventListener("focus", tick);
     return () => { window.clearInterval(interval); window.removeEventListener("focus", tick); };
-  }, []);
+  }, [enabled]);
   return now;
 }
 
-export function ScheduleView({ data, preview = false }: { data: Schedule; preview?: boolean }) {
-  const now = useEventClock();
+export function ScheduleView({ data, preview = false, publicView = false }: { data: Schedule; preview?: boolean; publicView?: boolean }) {
+  const now = useEventClock(!publicView);
   const agendaId = useId();
   const { presenter, sessions } = data;
   const assigned = new Set(sessions.filter(slot => slot.assignment).map(slot => slot.order));
@@ -58,9 +59,9 @@ export function ScheduleView({ data, preview = false }: { data: Schedule; previe
     {preview ? <header className="preview-heading">
       <h2>{presenter.name}’s schedule</h2>
       <p className="muted">{DATE_LABEL}, 2026 · Eastern time</p>
-    </header> : <PageHeading title="Your schedule"
-      meta={<span><CalendarDays size={16} aria-hidden /> {DATE_LABEL}, 2026</span>}
-      description={presenter.name} />}
+    </header> : <PageHeading title={publicView ? presenter.name : "Your schedule"}
+      meta={<span><CalendarDays size={16} aria-hidden /> {DATE_LABEL}, 2026{publicView && " · Eastern time"}</span>}
+      description={publicView ? undefined : presenter.name} />}
     {assignment && first && last && <section className="surface featured" aria-label={feature?.label}>
       <div className="feature-meta">
         <span className="feature-status"><span aria-hidden />{feature?.label}</span>
@@ -87,10 +88,10 @@ export function ScheduleView({ data, preview = false }: { data: Schedule; previe
       <p>Check again after the organizers import the event schedule.</p>
     </section>}
     {sessions.length > 0 && <section aria-labelledby={agendaId}>
-      <header className="agenda-heading">
+      {publicView ? <h2 id={agendaId} className="sr-only">Schedule</h2> : <header className="agenda-heading">
         <div><SectionTitle id={agendaId}>Full agenda</SectionTitle><p className="muted">All times Eastern</p></div>
         {!preview && <Button className="print-action" onClick={() => window.print()}><Printer size={16} aria-hidden /> Print</Button>}
-      </header>
+      </header>}
       <ol className="timeline" role="list">
         {sessions.map(({ order, start, end, assignment }) => <li className={"timeline-row" + (assignment ? "" : " free")} key={order}>
           <div className="slot-time"><strong>Session {order}</strong><span className="time">{timeRange(start, end)}</span></div>

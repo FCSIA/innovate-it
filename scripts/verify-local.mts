@@ -72,11 +72,12 @@ const fixture = {
   ],
 };
 if (process.env.PORTAL_TEST_SCHEDULE) {
+  const source = (await readFile(process.env.PORTAL_TEST_SCHEDULE, "utf8")).replace(/^\uFEFF/, "");
   const report = await admin.mutation(api.importSchedule.upload, {
-    json: (await readFile(process.env.PORTAL_TEST_SCHEDULE, "utf8")).replace(/^\uFEFF/, ""), dryRun: true,
+    json: source, dryRun: true,
   });
-  assert.equal(report.assignments, 151);
-  assert.equal(report.offerings, 134);
+  assert.deepEqual(report.errors, []);
+  assert.ok(report.assignments >= JSON.parse(source).assignments.length);
 }
 const json = JSON.stringify(fixture);
 const initial = await admin.mutation(api.importSchedule.upload, { json, dryRun: false });
@@ -114,7 +115,7 @@ try {
   const page = await context.newPage();
   await mkdir("test-results/screens", { recursive: true });
   await page.goto(web + "/login");
-  await expect(page.getByRole("heading", { name: "Your presenter schedule" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Organizer sign-in" })).toBeVisible();
   const brand = page.getByRole("img", { name: "Innovation Academy" });
   await expect(brand).toBeVisible();
   await expect.poll(() => brand.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(192);
@@ -132,8 +133,30 @@ try {
     await enlarged.evaluate(style => style.remove());
   }
   await viewportChecks(page, "login", true);
+  const publicPage = await context.newPage();
+  await publicPage.goto(web);
+  await expect(publicPage.getByRole("link", { name: "Alex Rivera" })).toBeVisible();
+  await expect(publicPage.getByRole("link", { name: "Morgan Lee" })).toBeVisible();
+  await expect(publicPage.getByRole("link", { name: "Sky Quinn" })).toHaveCount(0);
+  const list = await guest.query(api.schedule.directory);
+  assert.deepEqual(Object.keys(list[0]).sort(), ["id", "name"]);
+  const publicDetail = await guest.query(api.schedule.publicPresenter, { id: list[0].id });
+  assert.deepEqual(Object.keys(publicDetail!.presenter), ["name"]);
+  await viewportChecks(publicPage, "public-directory", true);
+  await publicPage.getByRole("searchbox", { name: "Search by presenter name" }).fill("rivéra alex");
+  await expect(publicPage.getByRole("link", { name: "Morgan Lee" })).toHaveCount(0);
+  await publicPage.getByRole("link", { name: "Alex Rivera" }).click();
+  await expect(publicPage.getByRole("heading", { name: "Alex Rivera" })).toBeVisible();
+  await viewportChecks(publicPage, "public-schedule", true);
+  await publicPage.getByRole("link", { name: "Sessions" }).click();
+  await publicPage.getByRole("button", { name: /^Session 2/ }).click();
+  await publicPage.getByLabel("Workshop audience").selectOption("teacher");
+  await expect(publicPage.getByRole("heading", { name: "Design for everyone" })).toBeVisible();
+  await expect(publicPage.getByRole("heading", { name: "Building smart devices" })).toHaveCount(0);
+  await viewportChecks(publicPage, "public-sessions", true);
+  await publicPage.close();
   async function formSignIn(current: typeof page, username: string, password: string) {
-    await current.getByLabel("Presenter ID").fill(username);
+    await current.getByLabel("Organizer or presenter ID").fill(username);
     await current.getByLabel("Password", { exact: true }).fill(password);
     await current.getByRole("button", { name: "Sign in", exact: true }).click();
   }

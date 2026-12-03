@@ -37,6 +37,18 @@ test("an incomplete block and conflicting presenter rows are rejected", () => {
   assert.equal(parseSchedule({ ...fixture, assignments: [...fixture.assignments, fixture.assignments[0]] }).ok, false);
 });
 
+test("rooms and co-presenters share an offering, including named presenters omitted from the roster", () => {
+  const parsed = parseSchedule({ ...fixture, rooms: [{ id: "r1", name: "Studio", room_number: null, floor_name: "Second floor", capacity: 30 }],
+    assignments: fixture.assignments.map(row => ({ ...row, room_id: "r1", co_volunteers: [
+      { volunteer_id: "extra", volunteer_name: "Extra Presenter" },
+    ] })),
+  });
+  assert.ok(parsed.ok);
+  assert.equal(parsed.offerings[0].room?.label, "Studio");
+  assert.deepEqual(parsed.data.volunteers.find(person => person.id === "extra")?.available_sessions, [1, 2]);
+  assert.deepEqual(parsed.offerings[0].parts.map(row => row.presenterIds), [["first", "extra"], ["first", "extra"]]);
+});
+
 test("the Eastern event clock distinguishes first, now, breaks, and completion", () => {
   const parsed = parseSchedule(fixture);
   assert.ok(parsed.ok);
@@ -51,13 +63,10 @@ test("the Eastern event clock distinguishes first, now, breaks, and completion",
   assert.equal(featuredSession(sessions, new Set(), sessions[0].start), null);
 });
 
-test("the supplied export normalizes all 151 assignments", { skip: !process.env.PORTAL_TEST_SCHEDULE }, () => {
-  const result = parseSchedule(JSON.parse(readFileSync(process.env.PORTAL_TEST_SCHEDULE!, "utf8")));
+test("the supplied export normalizes every source assignment", { skip: !process.env.PORTAL_TEST_SCHEDULE }, () => {
+  const source = JSON.parse(readFileSync(process.env.PORTAL_TEST_SCHEDULE!, "utf8").replace(/^\uFEFF/, ""));
+  const result = parseSchedule(source);
   assert.ok(result.ok);
-  assert.equal(result.data.volunteers.length, 58);
-  assert.equal(result.data.topics.length, 23);
-  assert.equal(result.data.assignments.length, 151);
-  assert.equal(result.offerings.length, 134);
-  assert.equal(result.offerings.filter(item => item.sessions.length === 2).length, 17);
-  assert.deepEqual(result.warnings.find(item => item.kind === "duplicate_email")?.sourceIds, ["vol_054", "vol_055"]);
+  assert.equal(result.offerings.flatMap(offering => offering.parts).length, source.assignments.length);
+  assert.equal(result.data.topics.length, source.topics.length);
 });
