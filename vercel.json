@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/.*",
+      "status": 302,
+      "headers": {
+        "Location": "https://fcsia.com/apps/innovateit"
+      }
+    }
+  ]
+}

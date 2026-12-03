@@ -66,11 +66,14 @@ jobs:
           npm exec --yes --package=vercel@53.1.0 -- vercel deploy --prod --yes --archive=tgz \
             --meta "workflowCommit=$GITHUB_SHA"
 
-      - name: Verify the public directory and organizer sign-in
+      - name: Verify production redirects
         run: |
-          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
-            https://innovate-it-2026.vercel.app/ --output "$RUNNER_TEMP/innovate-it-home.html"
-          grep --quiet 'Find your schedule' "$RUNNER_TEMP/innovate-it-home.html"
-          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
-            https://innovate-it-2026.vercel.app/login --output "$RUNNER_TEMP/innovate-it-login.html"
-          grep --quiet 'Organizer sign-in' "$RUNNER_TEMP/innovate-it-login.html"
+          for path in / '/login?next=/schedule' /schedule /api/auth /favicon.ico; do
+            response=$(curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
+              --output /dev/null --write-out '%{http_code} %{redirect_url}' \
+              "https://innovate-it-2026.vercel.app${path}")
+            if [[ "$response" != '302 https://fcsia.com/apps/innovateit' ]]; then
+              echo "Unexpected response for ${path}: ${response}"
+              exit 1
+            fi
+          done

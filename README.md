@@ -104,7 +104,7 @@ Set `PORTAL_TEST_SCHEDULE` to the original JSON file to include source-specific 
 
 ### Production release
 
-The [Production deploy workflow](.github/workflows/production.yml) runs on pushes to `main`. It validates the application, deploys the Convex functions, then uploads the frontend to the existing Vercel project with the Vercel CLI. It finishes by checking the live sign-in page. The workflow can also be run manually from **Actions → Production deploy** on `main`.
+The [Production deploy workflow](.github/workflows/production.yml) runs on pushes to `main`. It validates the application, deploys the Convex functions, then uploads the frontend to the existing Vercel project with the Vercel CLI. It verifies that the former portal redirects to [Innovate IT on fcsia.com](https://fcsia.com/apps/innovateit). The workflow can also be run manually from **Actions → Production deploy** on `main`.
 
 This is the same deployment approach used by [IA App](https://github.com/FCSIA/ia-app/blob/main/.github/workflows/prod.yml). GitHub Actions drives the release because Vercel Hobby’s native Git integration cannot deploy from a private organization repository. [Vercel Git documentation](https://vercel.com/docs/git#using-hobby-teams)
 
