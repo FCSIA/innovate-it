@@ -1,0 +1,883 @@
+{
+  "event": "Innovate IT Conference 2026",
+  "date": "2026-12-04",
+  "assignments": [
+    {
+      "presenter": "Adaure Patrice Anyanwu",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "121"
+    },
+    {
+      "presenter": "Adaure Patrice Anyanwu",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        3,
+        4
+      ],
+      "room": "121"
+    },
+    {
+      "presenter": "Alexandra Arnold",
+      "workshop": "From Idea to Impact: Building and Telling Your Project’s Story with Copilot",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "123"
+    },
+    {
+      "presenter": "Alexandra Hussar",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        1
+      ],
+      "room": "144 - Nursing"
+    },
+    {
+      "presenter": "Alexandra Hussar",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        2
+      ],
+      "room": "144 - Nursing"
+    },
+    {
+      "presenter": "Alexandra Hussar",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        3
+      ],
+      "room": "144 - Nursing"
+    },
+    {
+      "presenter": "Alexandra Hussar",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        4
+      ],
+      "room": "144 - Nursing"
+    },
+    {
+      "presenter": "Andy Stevens",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "147 - EMR Lab"
+    },
+    {
+      "presenter": "Ari sela",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        1
+      ],
+      "room": "157"
+    },
+    {
+      "presenter": "Ari sela",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        2
+      ],
+      "room": "157"
+    },
+    {
+      "presenter": "Ari sela",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        3
+      ],
+      "room": "157"
+    },
+    {
+      "presenter": "Ari sela",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        4
+      ],
+      "room": "157"
+    },
+    {
+      "presenter": "Betty Kretlow",
+      "workshop": "Responsible AI",
+      "sessions": [
+        2
+      ],
+      "room": "249"
+    },
+    {
+      "presenter": "Betty Kretlow",
+      "workshop": "Responsible AI",
+      "sessions": [
+        4
+      ],
+      "room": "249"
+    },
+    {
+      "presenter": "Brad Allen",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        1
+      ],
+      "room": "172"
+    },
+    {
+      "presenter": "Brad Allen",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        2
+      ],
+      "room": "172"
+    },
+    {
+      "presenter": "Brad Allen",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        3
+      ],
+      "room": "172"
+    },
+    {
+      "presenter": "Brad Allen",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        4
+      ],
+      "room": "172"
+    },
+    {
+      "presenter": "Carl Fleming",
+      "workshop": "IoT, Sensors & Smart Systems",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "324"
+    },
+    {
+      "presenter": "Carl Fleming",
+      "workshop": "IoT, Sensors & Smart Systems",
+      "sessions": [
+        3,
+        4
+      ],
+      "room": "324"
+    },
+    {
+      "presenter": "Charity Nix",
+      "workshop": "Minecraft Education for Students",
+      "sessions": [
+        3,
+        4
+      ],
+      "room": "174"
+    },
+    {
+      "presenter": "Cheryl Tibbs",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        3
+      ],
+      "room": "191"
+    },
+    {
+      "presenter": "Cheryl Tibbs",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        4
+      ],
+      "room": "191"
+    },
+    {
+      "presenter": "Chiquita Valdez",
+      "workshop": "Client Interview & Feature Discovery",
+      "sessions": [
+        1
+      ],
+      "room": "277"
+    },
+    {
+      "presenter": "Chirs Chidress",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        1
+      ],
+      "room": "223"
+    },
+    {
+      "presenter": "Chirs Chidress",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        2
+      ],
+      "room": "223"
+    },
+    {
+      "presenter": "Chirs Chidress",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        3
+      ],
+      "room": "223"
+    },
+    {
+      "presenter": "Chirs Chidress",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        4
+      ],
+      "room": "223"
+    },
+    {
+      "presenter": "Cinya Lin",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        2
+      ],
+      "room": "277"
+    },
+    {
+      "presenter": "Cinya Lin",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        3
+      ],
+      "room": "277"
+    },
+    {
+      "presenter": "Darrell Booker",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": "252"
+    },
+    {
+      "presenter": "Darrell Booker",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        2
+      ],
+      "room": "252"
+    },
+    {
+      "presenter": "Darrell Booker",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": "252"
+    },
+    {
+      "presenter": "Darrell Booker",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": "252"
+    },
+    {
+      "presenter": "DeJuan Brown",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": "258"
+    },
+    {
+      "presenter": "DeJuan Brown",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        2
+      ],
+      "room": "258"
+    },
+    {
+      "presenter": "DeJuan Brown",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": "258"
+    },
+    {
+      "presenter": "DeJuan Brown",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": "258"
+    },
+    {
+      "presenter": "Derrill Bryant",
+      "workshop": "GitHub and AI Vibe Coding Combined!",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "253"
+    },
+    {
+      "presenter": "Dr. David James",
+      "workshop": "Agile Project Management",
+      "sessions": [
+        1
+      ],
+      "room": "281 Hub"
+    },
+    {
+      "presenter": "Dr. David James",
+      "workshop": "Coding and Music Making",
+      "sessions": [
+        3
+      ],
+      "room": "281 Hub"
+    },
+    {
+      "presenter": "Ethan Leibowitz",
+      "workshop": "Microsoft Discovery Program",
+      "sessions": [
+        3
+      ],
+      "room": "253"
+    },
+    {
+      "presenter": "Ethan Leibowitz",
+      "workshop": "Microsoft Discovery Program",
+      "sessions": [
+        4
+      ],
+      "room": "253"
+    },
+    {
+      "presenter": "Fonz Morris",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        1
+      ],
+      "room": "235"
+    },
+    {
+      "presenter": "Fonz Morris",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        2
+      ],
+      "room": "235"
+    },
+    {
+      "presenter": "Fonz Morris",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        3
+      ],
+      "room": "235"
+    },
+    {
+      "presenter": "Fonz Morris",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        4
+      ],
+      "room": "235"
+    },
+    {
+      "presenter": "Jahiarra Mitchell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": "242"
+    },
+    {
+      "presenter": "Jahiarra Mitchell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": "242"
+    },
+    {
+      "presenter": "Jahiarra Mitchell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": "242"
+    },
+    {
+      "presenter": "Jaiya Smith",
+      "workshop": "Agile Project Management",
+      "sessions": [
+        1
+      ],
+      "room": "244"
+    },
+    {
+      "presenter": "Jaiya Smith",
+      "workshop": "Agile Project Management",
+      "sessions": [
+        2
+      ],
+      "room": "244"
+    },
+    {
+      "presenter": "Janay Trevillion",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        3
+      ],
+      "room": "244"
+    },
+    {
+      "presenter": "Janay Trevillion",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        4
+      ],
+      "room": "244"
+    },
+    {
+      "presenter": "Jason Farrell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": "246"
+    },
+    {
+      "presenter": "Jason Farrell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        2
+      ],
+      "room": "246"
+    },
+    {
+      "presenter": "Jason Farrell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": "246"
+    },
+    {
+      "presenter": "Jason Farrell",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": "246"
+    },
+    {
+      "presenter": "Jason Moccia",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        1
+      ],
+      "room": "262"
+    },
+    {
+      "presenter": "Jason Moccia",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        2
+      ],
+      "room": "262"
+    },
+    {
+      "presenter": "Jason Moccia",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        3
+      ],
+      "room": "262"
+    },
+    {
+      "presenter": "Jihan Johnston-McGlotten",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        1
+      ],
+      "room": "263"
+    },
+    {
+      "presenter": "Jihan Johnston-McGlotten",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        2
+      ],
+      "room": "263"
+    },
+    {
+      "presenter": "Jihan Johnston-McGlotten",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        3
+      ],
+      "room": "263"
+    },
+    {
+      "presenter": "Jihan Johnston-McGlotten",
+      "workshop": "GitHub Projects & Legacy Code",
+      "sessions": [
+        4
+      ],
+      "room": "263"
+    },
+    {
+      "presenter": "Kenneth Eaton",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        1
+      ],
+      "room": "265"
+    },
+    {
+      "presenter": "Kenneth Eaton",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        2
+      ],
+      "room": "265"
+    },
+    {
+      "presenter": "Kenneth Eaton",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        3
+      ],
+      "room": "265"
+    },
+    {
+      "presenter": "Kenneth Eaton",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        4
+      ],
+      "room": "265"
+    },
+    {
+      "presenter": "Kristy McCarley",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        1
+      ],
+      "room": "251"
+    },
+    {
+      "presenter": "Kristy McCarley",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        2
+      ],
+      "room": "251"
+    },
+    {
+      "presenter": "Kylie Nowokunski",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": "267"
+    },
+    {
+      "presenter": "Kylie Nowokunski",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        2
+      ],
+      "room": "267"
+    },
+    {
+      "presenter": "Kylie Nowokunski",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": "267"
+    },
+    {
+      "presenter": "Kylie Nowokunski",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": "267"
+    },
+    {
+      "presenter": "Lili Zhang",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        2
+      ],
+      "room": "242"
+    },
+    {
+      "presenter": "Linda Ackah-Mensah",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": null
+    },
+    {
+      "presenter": "Linda Ackah-Mensah",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        2
+      ],
+      "room": null
+    },
+    {
+      "presenter": "Linda Ackah-Mensah",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": null
+    },
+    {
+      "presenter": "Linda Ackah-Mensah",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": null
+    },
+    {
+      "presenter": "Md Shirajum Munir",
+      "workshop": "IoT, Sensors & Smart Systems",
+      "sessions": [
+        3
+      ],
+      "room": "268"
+    },
+    {
+      "presenter": "Md Shirajum Munir",
+      "workshop": "IoT, Sensors & Smart Systems",
+      "sessions": [
+        4
+      ],
+      "room": "268"
+    },
+    {
+      "presenter": "Milan Greene",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        3
+      ],
+      "room": "282 Hub"
+    },
+    {
+      "presenter": "Milan Greene",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        4
+      ],
+      "room": "282 Hub"
+    },
+    {
+      "presenter": "Neranjan Edirisinghe",
+      "workshop": "Introduction to Scientific Computing",
+      "sessions": [
+        1
+      ],
+      "room": "322"
+    },
+    {
+      "presenter": "Neranjan Edirisinghe",
+      "workshop": "Introduction to Scientific Computing",
+      "sessions": [
+        2
+      ],
+      "room": "322"
+    },
+    {
+      "presenter": "Neranjan Edirisinghe",
+      "workshop": "Introduction to Scientific Computing",
+      "sessions": [
+        3
+      ],
+      "room": "322"
+    },
+    {
+      "presenter": "Neranjan Edirisinghe",
+      "workshop": "Introduction to Scientific Computing",
+      "sessions": [
+        4
+      ],
+      "room": "322"
+    },
+    {
+      "presenter": "Nicole Janeway Bills",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        1
+      ],
+      "room": "272"
+    },
+    {
+      "presenter": "Nicole Janeway Bills",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        3
+      ],
+      "room": "272"
+    },
+    {
+      "presenter": "Nicole Janeway Bills",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        4
+      ],
+      "room": "272"
+    },
+    {
+      "presenter": "Pat Malaver",
+      "workshop": "Web App/Data Dashboard",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "283 Hub"
+    },
+    {
+      "presenter": "Patrick Henz",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        1
+      ],
+      "room": "273"
+    },
+    {
+      "presenter": "Patrick Henz",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        2
+      ],
+      "room": "273"
+    },
+    {
+      "presenter": "Patrick Henz",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        3
+      ],
+      "room": "273"
+    },
+    {
+      "presenter": "Patrick Henz",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        4
+      ],
+      "room": "273"
+    },
+    {
+      "presenter": "Quan Sasaki",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        1
+      ],
+      "room": "292 Hub"
+    },
+    {
+      "presenter": "Quan Sasaki",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        2
+      ],
+      "room": "292 Hub"
+    },
+    {
+      "presenter": "Rich Cannon",
+      "workshop": "Student Uses of AI Tools",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "293 Hub"
+    },
+    {
+      "presenter": "Sathyanarayanan Nandagopal",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "294 Hub"
+    },
+    {
+      "presenter": "Selma Dogic",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        1
+      ],
+      "room": "291 Hub"
+    },
+    {
+      "presenter": "Selma Dogic",
+      "workshop": "AI Development & Vibe Coding",
+      "sessions": [
+        2
+      ],
+      "room": "291 Hub"
+    },
+    {
+      "presenter": "Shana Sanders",
+      "workshop": "Get Found: Personal Branding, LinkedIn & AI Search for Student Builders",
+      "sessions": [
+        1
+      ],
+      "room": "377"
+    },
+    {
+      "presenter": "Shana Sanders",
+      "workshop": "Get Found: Personal Branding, LinkedIn & AI Search for Student Builders",
+      "sessions": [
+        2
+      ],
+      "room": "377"
+    },
+    {
+      "presenter": "Suraj Sehgal",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        1,
+        2
+      ],
+      "room": "274"
+    },
+    {
+      "presenter": "Suraj Sehgal",
+      "workshop": "MVPs & Avoiding Feature Creep",
+      "sessions": [
+        3,
+        4
+      ],
+      "room": "274"
+    },
+    {
+      "presenter": "Vik Kasturi",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        1
+      ],
+      "room": "284 HUB"
+    },
+    {
+      "presenter": "Vik Kasturi",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        2
+      ],
+      "room": "284 HUB"
+    }
+  ]
+}
