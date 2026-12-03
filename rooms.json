@@ -62,6 +62,46 @@
       "room": "144 - Nursing"
     },
     {
+      "presenter": "Andalib Malit Samandari",
+      "workshop": "Responsible AI",
+      "sessions": [
+        1
+      ],
+      "room": "331"
+    },
+    {
+      "presenter": "Andalib Malit Samandari",
+      "workshop": "Responsible AI",
+      "sessions": [
+        2
+      ],
+      "room": "331"
+    },
+    {
+      "presenter": "Andalib Malit Samandari",
+      "workshop": "Responsible AI",
+      "sessions": [
+        3
+      ],
+      "room": "331"
+    },
+    {
+      "presenter": "Andalib Malit Samandari",
+      "workshop": "Responsible AI",
+      "sessions": [
+        4
+      ],
+      "room": "331"
+    },
+    {
+      "presenter": "Andre Johnson",
+      "workshop": "Security, Privacy & Ethics",
+      "sessions": [
+        1
+      ],
+      "room": "252"
+    },
+    {
       "presenter": "Andy Stevens",
       "workshop": "AI Development & Vibe Coding",
       "sessions": [
@@ -169,15 +209,6 @@
       "room": "324"
     },
     {
-      "presenter": "Charity Nix",
-      "workshop": "Minecraft Education for Students",
-      "sessions": [
-        3,
-        4
-      ],
-      "room": "174"
-    },
-    {
       "presenter": "Cheryl Tibbs",
       "workshop": "Agentic Coding & AI Project Assistant",
       "sessions": [
@@ -202,7 +233,7 @@
       "room": "277"
     },
     {
-      "presenter": "Chris Chidress",
+      "presenter": "Chirs Chidress",
       "workshop": "Security, Privacy & Ethics",
       "sessions": [
         1
@@ -210,7 +241,7 @@
       "room": "223"
     },
     {
-      "presenter": "Chris Chidress",
+      "presenter": "Chirs Chidress",
       "workshop": "Security, Privacy & Ethics",
       "sessions": [
         2
@@ -218,7 +249,7 @@
       "room": "223"
     },
     {
-      "presenter": "Chris Chidress",
+      "presenter": "Chirs Chidress",
       "workshop": "Security, Privacy & Ethics",
       "sessions": [
         3
@@ -226,7 +257,7 @@
       "room": "223"
     },
     {
-      "presenter": "Chris Chidress",
+      "presenter": "Chirs Chidress",
       "workshop": "Security, Privacy & Ethics",
       "sessions": [
         4
@@ -250,38 +281,6 @@
       "room": "277"
     },
     {
-      "presenter": "Darrell Booker",
-      "workshop": "GitHub for Real Teams",
-      "sessions": [
-        1
-      ],
-      "room": "252"
-    },
-    {
-      "presenter": "Darrell Booker",
-      "workshop": "GitHub for Real Teams",
-      "sessions": [
-        2
-      ],
-      "room": "252"
-    },
-    {
-      "presenter": "Darrell Booker",
-      "workshop": "GitHub for Real Teams",
-      "sessions": [
-        3
-      ],
-      "room": "252"
-    },
-    {
-      "presenter": "Darrell Booker",
-      "workshop": "GitHub for Real Teams",
-      "sessions": [
-        4
-      ],
-      "room": "252"
-    },
-    {
       "presenter": "DeJuan Brown",
       "workshop": "GitHub for Real Teams",
       "sessions": [
@@ -302,14 +301,6 @@
       "workshop": "GitHub for Real Teams",
       "sessions": [
         3
-      ],
-      "room": "258"
-    },
-    {
-      "presenter": "DeJuan Brown",
-      "workshop": "GitHub for Real Teams",
-      "sessions": [
-        4
       ],
       "room": "258"
     },
@@ -387,6 +378,14 @@
       "room": "235"
     },
     {
+      "presenter": "Fred Underwood",
+      "workshop": "GitHub for Real Teams",
+      "sessions": [
+        2
+      ],
+      "room": "252"
+    },
+    {
       "presenter": "Jahiarra Mitchell",
       "workshop": "GitHub for Real Teams",
       "sessions": [
@@ -497,10 +496,42 @@
         3
       ],
       "room": "262"
+    },
+    {
+      "presenter": "Jeremy Stephens",
+      "workshop": "Client Interview & Feature Discovery",
+      "sessions": [
+        1
+      ],
+      "room": "334"
+    },
+    {
+      "presenter": "Jeremy Stephens",
+      "workshop": "Client Interview & Feature Discovery",
+      "sessions": [
+        2
+      ],
+      "room": "334"
+    },
+    {
+      "presenter": "Jeremy Stephens",
+      "workshop": "Client Interview & Feature Discovery",
+      "sessions": [
+        3
+      ],
+      "room": "334"
+    },
+    {
+      "presenter": "Jeremy Stephens",
+      "workshop": "Client Interview & Feature Discovery",
+      "sessions": [
+        4
+      ],
+      "room": "334"
     },
     {
       "presenter": "Jihan Johnston-McGlotten",
-      "workshop": "GitHub Projects & Legacy Code",
+      "workshop": "GitHub for Real Teams",
       "sessions": [
         1
       ],
@@ -624,7 +655,7 @@
       "sessions": [
         1
       ],
-      "room": "249"
+      "room": "333"
     },
     {
       "presenter": "Linda Ackah-Mensah",
@@ -632,7 +663,7 @@
       "sessions": [
         2
       ],
-      "room": "281 Hub"
+      "room": "333"
     },
     {
       "presenter": "Linda Ackah-Mensah",
@@ -640,7 +671,7 @@
       "sessions": [
         3
       ],
-      "room": "284 HUB"
+      "room": "333"
     },
     {
       "presenter": "Linda Ackah-Mensah",
@@ -648,7 +679,7 @@
       "sessions": [
         4
       ],
-      "room": "284 HUB"
+      "room": "333"
     },
     {
       "presenter": "Md Shirajum Munir",
@@ -667,7 +698,7 @@
       "room": "268"
     },
     {
-      "presenter": "Milan Greene",
+      "presenter": "Milan",
       "workshop": "Security, Privacy & Ethics",
       "sessions": [
         3
@@ -681,6 +712,23 @@
         4
       ],
       "room": "282 Hub"
+    },
+    {
+      "presenter": "Morgan Farrar",
+      "workshop": "Minecraft Education for Students",
+      "sessions": [
+        3,
+        4
+      ],
+      "room": "174"
+    },
+    {
+      "presenter": "Myonni Bailey",
+      "workshop": "Agentic Coding & AI Project Assistant",
+      "sessions": [
+        2
+      ],
+      "room": ""
     },
     {
       "presenter": "Neranjan Edirisinghe",
