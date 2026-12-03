@@ -3,6 +3,17 @@
   "routes": [
     {
       "src": "/.*",
+      "continue": true,
+      "transforms": [
+        {
+          "type": "request.query",
+          "op": "delete",
+          "target": { "key": { "pre": "" } }
+        }
+      ]
+    },
+    {
+      "src": "/.*",
       "status": 302,
       "headers": {
         "Location": "https://fcsia.com/apps/innovateit"
